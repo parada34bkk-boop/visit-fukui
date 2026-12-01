@@ -1,9 +1,9 @@
-/* Visit Fukui offline support.
+/* Let's Fukui offline support.
    - The app itself (this site's files): try the network first so updates show up, fall back to the saved copy offline.
    - Map tiles, map fonts and Google fonts: use the saved copy if there is one, refresh it in the background.
      Only places you've already looked at are saved, and the tile store is kept to a fixed size.
    - Discover Fukui photos are not saved (they belong to Discover Fukui and would fill the phone). */
-const APP = "vf-app-v1";
+const APP = "vf-app-v2";
 const TILES = "vf-tiles-v1";
 const MAX_TILES = 1500;
 const SHELL = ["./", "index.html", "data.js", "fukui-shape.js", "manifest.webmanifest",

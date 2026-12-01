@@ -1,8 +1,10 @@
-# Visit Fukui
+# Let's Fukui
 
-An illustrated, map-first travel app for Fukui Prefecture, Japan.
-Explore highlights on a hand-drawn map, save places, and plan your trip.
+A map-first travel app for Fukui Prefecture, Japan, for international visitors.
+See what's worth the trip, how to get there with or without a car, and let the app plan your days.
+
+(Formerly "Visit Fukui". Renamed because visitfukui.jp is an existing regional tourism site.)
 
 Live: https://parada34bkk-boop.github.io/visit-fukui/
 
-Status: prototype (step 1 – map home screen). Place data is sample data and still needs checking.
+Status: working prototype, part of a graduation research project on encouraging overnight stays in Fukui.
