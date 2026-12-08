@@ -1306,7 +1306,8 @@ function lcardHtml(cur, nx){
       <div class="lvsec"><h4>${tx.see}</h4><ul>${st.see.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
       <div class="lvsec buy"><h4>🎁 ${tx.buy}</h4><ul>${st.buy.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
       <div class="lvsec"><h4>💡 ${tx.tip}</h4><p>${esc(st.tip)}</p></div>` : cur.note ? `<div class="lvsec"><p>${esc(cur.note)}</p></div>` : ""}
-    <div class="lvacts">${st ? `<button class="pri" id="lvsay">🔊 ${tx.listen}</button>` : ""}${p ? `<button data-place="${p.id}">${live.lang === "th" ? "ดูสถานที่" : "Place info"}</button>` : ""}</div>
+    ${(() => { const nxp = LSTEPS.slice(cur.i + 1).find(x => x.place && x.place !== cur.place); const np = nxp ? P(nxp.place) : null;
+      return `<div class="lvacts">${st ? `<button class="pri" id="lvsay">🔊 ${tx.listen}</button>` : ""}${np ? `<a href="${gmapsUrl(np)}" target="_blank" rel="noopener">${ic("Route")} ${live.lang === "th" ? `นำทางไป ${esc(shortName(np))}` : `Directions to ${esc(shortName(np))}`}</a>` : ""}${p ? `<button data-place="${p.id}">${live.lang === "th" ? "ดูสถานที่" : "Place info"}</button>` : ""}</div>`; })()}
     ${st ? `<div class="lvsrc">${tx.src}: ${story.src.map((u, k) => `<a href="${u}" target="_blank" rel="noopener">${k + 1}</a>`).join(" · ")}</div>` : ""}
   </div></div>`;
 }
