@@ -3,10 +3,10 @@
    - Map tiles, map fonts and Google fonts: use the saved copy if there is one, refresh it in the background.
      Only places you've already looked at are saved, and the tile store is kept to a fixed size.
    - Discover Fukui photos are not saved (they belong to Discover Fukui and would fill the phone). */
-const APP = "vf-app-v2";
+const APP = "vf-app-v3";
 const TILES = "vf-tiles-v1";
 const MAX_TILES = 1500;
-const SHELL = ["./", "index.html", "data.js", "fukui-shape.js", "manifest.webmanifest",
+const SHELL = ["./", "index.html", "data.js", "fukui-shape.js", "live.js", "manifest.webmanifest",
   "vendor/maplibre/maplibre-gl.js", "vendor/maplibre/maplibre-gl.css",
   "images/ono-castle-sky-s.jpg", "icons/icon-192.png"];
 

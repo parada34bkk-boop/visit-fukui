@@ -18,6 +18,7 @@
 <script src="vendor/maplibre/maplibre-gl.js"></script>
 <script src="data.js?v=65a3a50"></script>
 <script src="fukui-shape.js?v=65a3a50"></script>
+<script src="live.js?v=65a3a50"></script>
 <style>
 :root{
   /* layout: full-bleed map; search + filters on top; one sheet slides over the map; 4-tab bar at the bottom */
@@ -424,6 +425,57 @@ nav.tabs svg{width:24px;height:24px}
 }
 @media (max-width:370px){.brand{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Live guide (demo) */
+.lvfeat{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;padding:16px;border-radius:18px;margin:4px 0 12px;color:#fff;background:linear-gradient(135deg,#1F6F5C,#1F3D36);box-shadow:var(--shadow)}
+.lvfeat .k2{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.lvfeat b{font-size:18px;font-weight:900}
+.lvfeat span{font-size:13px;font-weight:700;opacity:.9}
+.lvbar{position:sticky;top:0;z-index:3;background:var(--card);padding:6px 0 10px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lvclock{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.lvclock small{display:block;font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:2px}
+.lvbtns{margin-left:auto;display:flex;gap:6px}
+.lvbtns button{height:40px;min-width:40px;padding:0 12px;border-radius:999px;background:var(--soft);font-weight:900;font-size:14px;color:var(--ink)}
+.lvbtns button.on{background:var(--action);color:#fff}
+.lvdemo{width:100%;font-size:11.5px;font-weight:800;color:var(--muted)}
+.lvalert{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:#FFF4D6;color:#5A4300;font-weight:800;font-size:14px;margin:2px 0 10px;animation:lvpulse 1.6s ease-in-out infinite}
+.lvalert.go{background:#FCE3E6;color:var(--warn)}
+@keyframes lvpulse{50%{transform:scale(1.015)}}
+.lvcard{border-radius:20px;background:var(--soft);overflow:hidden;margin-bottom:12px}
+.lvcard .lvph{height:170px;background:#cfe0d8 center/cover no-repeat;position:relative}
+.lvcard .lvph img{width:100%;height:100%;object-fit:cover;display:block}
+.lvcard .lvph .cr{position:absolute;right:8px;bottom:6px;font-size:10px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.lvin{padding:14px 16px 16px}
+.lvk{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--action)}
+.lvt{font-size:22px;font-weight:900;margin:2px 0 2px;line-height:1.2}
+.lvsub{font-size:13.5px;font-weight:700;color:var(--muted)}
+.lvprog{height:8px;border-radius:99px;background:#dbe7e1;margin:12px 0 6px;overflow:hidden}
+.lvprog i{display:block;height:100%;background:var(--action);border-radius:99px;transition:width .2s linear}
+.lvleft{font-size:14px;font-weight:900}
+.lvsec{margin-top:14px}
+.lvsec h4{margin:0 0 4px;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lvsec p{margin:0;font-size:15px;line-height:1.55}
+.lvsec ul{margin:0;padding-left:18px;font-size:14.5px;line-height:1.5}
+.lvsec li{margin:3px 0}
+.lvsec.buy{background:#fff;border-radius:14px;padding:10px 12px}
+.lvacts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.lvacts a,.lvacts button{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 14px;border-radius:999px;font-weight:900;font-size:14px;background:#fff;color:var(--ink);text-decoration:none}
+.lvacts .pri{background:var(--action);color:#fff}
+.lvsrc{margin-top:10px;font-size:11px;color:var(--muted)}
+.lvsrc a{color:var(--muted)}
+.lvmove{display:flex;gap:12px;align-items:center}
+.lvmove .bi{width:52px;height:52px;border-radius:16px;background:var(--action);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.lvmove .bi svg{width:28px;height:28px;stroke:#fff}
+.lvthen{font-size:13.5px;font-weight:800;color:var(--muted);margin:-4px 2px 14px}
+.lvtl{border-top:1px solid #e3ece8;padding-top:8px}
+.lvtl h3{margin:6px 0}
+.lvrow{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:8px 6px;border-radius:12px;font-size:14px}
+.lvrow .tm{width:44px;flex:none;font-weight:900;font-variant-numeric:tabular-nums;color:var(--muted)}
+.lvrow .ti{flex:1;font-weight:800}
+.lvrow .md{font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase}
+.lvrow.past{opacity:.45}
+.lvrow.cur{background:#E3F1EB}
+.lvrow.cur .tm{color:var(--action)}
 </style>
 </head>
 <body class="zf">
@@ -823,6 +875,7 @@ function setSnap(name, animate = true){
 
 function render(opts = {}){
   const t = topView();
+  if (!t || t.v !== "live") stopLive();
   if (!t){ setSnap("closed"); selected = null; syncPins(); applyRoute(false); drawBuses(null); return; }
   const out = VIEWS[t.v](t);
   const depth = stacks[tab].length;
@@ -846,7 +899,7 @@ function render(opts = {}){
    visible while you look at one of its stops, and goes away when you leave the trip. */
 function applyRoute(fit){
   const s = stacks[tab]; let ctx = null;
-  for (let k = s.length - 1; k >= 0; k--) if (s[k].v === "trip" || s[k].v === "mytrip" || s[k].v === "shared" || s[k].v === "plan"){ ctx = s[k]; break; }
+  for (let k = s.length - 1; k >= 0; k--) if (s[k].v === "trip" || s[k].v === "mytrip" || s[k].v === "shared" || s[k].v === "plan" || s[k].v === "live"){ ctx = s[k]; break; }
   if (!ctx){
     /* no trip open in this tab: while your own trip is under way, keep today's route on the map */
     const ns = nextStop();
@@ -854,7 +907,7 @@ function applyRoute(fit){
     else if (routeDay){ routeDay = null; drawRoute(); syncPins(); }
     return;
   }
-  const ids = ctx.v === "trip" ? TRIPS[ctx.i].stops.filter(x => x.day === ctx.day && x.place).map(x => x.place) : ctx.v === "shared" ? ctx.data.days.flat() : ctx.v === "plan" ? (ctx.res && ctx.res[ctx.pday || 0]) || [] : (myTrip ? myTrip.days[myDay] || [] : []);
+  const ids = ctx.v === "live" ? ldayIds(lday(Math.max(live.t, LSTEPS[0].a))) : ctx.v === "trip" ? TRIPS[ctx.i].stops.filter(x => x.day === ctx.day && x.place).map(x => x.place) : ctx.v === "shared" ? ctx.data.days.flat() : ctx.v === "plan" ? (ctx.res && ctx.res[ctx.pday || 0]) || [] : (myTrip ? myTrip.days[myDay] || [] : []);
   showRoute(ids, ctx.v, fit && topView() === ctx);
 }
 function push(v, opts = {}){
@@ -1197,7 +1250,148 @@ function timeline(plan, {edit = false, day = null} = {}){
   });
   return html;
 }
+
+/* ===== Live guide (demo): a trip that moves with the clock ===== */
+const hm = x => { const [h, m] = x.split(":").map(Number); return h * 60 + m; };
+const LSTEPS = (typeof LIVE !== "undefined" ? LIVE.steps : []).map((st, i) => ({...st, i, a: (st.day - 1) * 1440 + hm(st.t), b: (st.day - 1) * 1440 + hm(st.end)}));
+const live = {t: LSTEPS.length ? LSTEPS[0].a - 10 : 0, lang: "en", run: false, timer: null, key: null, day: 1, speaking: false};
+const lclock = t => { const m = ((t % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, "0")}`; };
+const lmin = n => { n = Math.max(0, Math.round(n)); return n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? " " + (n % 60) + " min" : ""}`; };
+const lday = t => Math.floor(t / 1440) + 1;
+const lnow = () => LSTEPS.find(st => st.a <= live.t && live.t < st.b) || null;
+const lnext = () => LSTEPS.find(st => st.a > live.t) || null;
+const ldayIds = d => [...new Set(LSTEPS.filter(st => st.day === d && st.place && st.k === "stop").map(st => st.place))];
+const LMODE = {bus: ["Bus", "BUS"], train: ["Train", "TRAIN"], taxi: ["Car", "TAXI"], walk: ["Walk", "WALK"]};
+const LTXT = {en: {now: "Now", onway: "On the way", next: "Next up", inm: "in", left: "left", leave: "Leave at", leaves: "Leaves", arrives: "arrives", s30: "In 30 seconds", see: "Don't miss", buy: "Souvenirs here", tip: "Good to know", listen: "Listen", stop: "Stop", dir: "Directions", then: "Then", src: "Sources"},
+  th: {now: "ตอนนี้", onway: "กำลังเดินทาง", next: "ต่อไป", inm: "อีก", left: "เหลือ", leave: "ออกเวลา", leaves: "ออก", arrives: "ถึง", s30: "30 วินาทีรู้จักที่นี่", see: "อย่าพลาด", buy: "ของฝากที่นี่", tip: "ควรรู้", listen: "ฟังเสียงเล่า", stop: "หยุด", dir: "นำทาง", then: "จากนั้น", src: "แหล่งข้อมูล"}};
+const L = k => LTXT[live.lang][k];
+function stopLive(){ if (live.timer){ clearInterval(live.timer); live.timer = null; } live.run = false; try { speechSynthesis.cancel(); } catch (e) {} live.speaking = false; }
+function lalert(cur, nx){
+  if (nx && nx.k === "move"){
+    const w = nx.a - live.t;
+    if (w > 0 && w <= 15){
+      const m = LMODE[nx.mode] || LMODE.bus;
+      return `<div class="lvalert go">${ic(m[0])}<span>${live.lang === "th" ? `${nx.title} ออกในอีก ${lmin(w)} · ไปที่จุดขึ้นรถได้แล้ว` : `${esc(nx.title)} leaves in ${lmin(w)}. Head to ${esc(nx.from)} now.`}</span></div>`;
+    }
+  }
+  if (cur && (cur.k === "stop" || cur.k === "meal")){
+    const w = cur.b - live.t;
+    if (w > 0 && w <= 10) return `<div class="lvalert">${ic("Clock")}<span>${live.lang === "th" ? `อีก ${lmin(w)} ต้องออกแล้ว · เตรียมตัว` : `${lmin(w)} left here. Time to start wrapping up.`}</span></div>`;
+  }
+  return "";
+}
+function lcardHtml(cur, nx){
+  const tx = LTXT[live.lang];
+  if (!cur){
+    if (!nx) return `<div class="lvcard"><div class="lvin"><div class="lvk">Trip done</div><div class="lvt">${live.lang === "th" ? "จบทริปแล้ว เดินทางปลอดภัย" : "That's the trip. Safe travels!"}</div></div></div>`;
+    return `<div class="lvcard"><div class="lvin"><div class="lvk">${tx.next} · Day ${nx.day}</div><div class="lvt">${esc(nx.title)}</div><div class="lvsub">${nx.t} · <span id="lvwait"></span></div></div></div>`;
+  }
+  const p = cur.place ? P(cur.place) : null;
+  if (cur.k === "move"){
+    const m = LMODE[cur.mode] || LMODE.bus, to = LSTEPS.slice(cur.i + 1).find(x => x.place);
+    const tp = to ? P(to.place) : null;
+    return `<div class="lvcard"><div class="lvin"><div class="lvk">${tx.onway} · ${m[1]}</div>
+      <div class="lvmove" style="margin-top:8px"><span class="bi">${ic(m[0])}</span><div><div class="lvt" style="font-size:19px">${esc(cur.title)}</div><div class="lvsub">${esc(cur.jp || "")}</div></div></div>
+      <div class="lvsub" style="margin-top:10px">${esc(cur.from)} → <b style="color:var(--ink)">${esc(cur.to)}</b><br>${tx.leaves} ${cur.t} · ${tx.arrives} ${cur.end}</div>
+      <div class="lvprog"><i id="lvbar"></i></div><div class="lvleft" id="lvleft"></div>
+      <div class="lvacts">${tp ? `<a class="pri" href="${gmapsUrl(tp)}" target="_blank" rel="noopener">${ic("Route")} ${tx.dir}</a>` : ""}${cur.mode === "bus" ? `<a href="${BUS_INFO}" target="_blank" rel="noopener">${ic("Clock")} ${live.lang === "th" ? "เวลารถจริง" : "Real bus times"} ↗</a>` : ""}</div></div></div>`;
+  }
+  const story = cur.story && STORIES[cur.story], st = story && story[live.lang];
+  const src = p ? photoSrcs(p)[0] : null;
+  const kick = cur.k === "meal" ? (live.lang === "th" ? "มื้ออาหาร" : "Meal") : cur.k === "sleep" ? (live.lang === "th" ? "ที่พัก" : "Tonight") : tx.now;
+  return `<div class="lvcard">${src && cur.k === "stop" ? `<div class="lvph"><img src="${src}" alt="" onerror="this.parentNode.style.display='none'"><span class="cr">${PHOTO_CREDIT}</span></div>` : ""}<div class="lvin">
+    <div class="lvk">${kick} · Day ${cur.day}</div><div class="lvt">${esc(cur.title)}</div>${p ? `<div class="lvsub">${esc(p.area)}</div>` : ""}
+    <div class="lvprog"><i id="lvbar"></i></div><div class="lvleft" id="lvleft"></div>
+    ${st ? `<div class="lvsec"><h4>${tx.s30}</h4><p>${esc(st.hook)}</p></div>
+      <div class="lvsec"><h4>${tx.see}</h4><ul>${st.see.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="lvsec buy"><h4>🎁 ${tx.buy}</h4><ul>${st.buy.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>
+      <div class="lvsec"><h4>💡 ${tx.tip}</h4><p>${esc(st.tip)}</p></div>` : cur.note ? `<div class="lvsec"><p>${esc(cur.note)}</p></div>` : ""}
+    <div class="lvacts">${st ? `<button class="pri" id="lvsay">🔊 ${tx.listen}</button>` : ""}${p ? `<button data-place="${p.id}">${live.lang === "th" ? "ดูสถานที่" : "Place info"}</button>` : ""}</div>
+    ${st ? `<div class="lvsrc">${tx.src}: ${story.src.map((u, k) => `<a href="${u}" target="_blank" rel="noopener">${k + 1}</a>`).join(" · ")}</div>` : ""}
+  </div></div>`;
+}
+function lthen(cur, nx){
+  const after = cur ? LSTEPS[cur.i + 1] : null;
+  return after && cur ? `<div class="lvthen">${L("then")}: ${after.t} · ${esc(after.title)}</div>` : "";
+}
+function ltlHtml(){
+  const d = lday(Math.max(live.t, LSTEPS[0].a)), cur = lnow();
+  return `<div class="lvtl"><h3>Day ${d} · ${live.lang === "th" ? "ทั้งวัน" : "the whole day"}</h3>${LSTEPS.filter(st => st.day === d).map(st => {
+    const cls = cur && cur.i === st.i ? "cur" : st.b <= live.t ? "past" : "";
+    const md = st.k === "move" ? (LMODE[st.mode] || LMODE.bus)[1] : st.k === "meal" ? "EAT" : st.k === "stop" ? "SEE" : "";
+    return `<button class="lvrow ${cls}" data-jump="${st.i}"><span class="tm">${st.t}</span><span class="ti">${esc(st.title)}</span><span class="md">${md}</span></button>`;
+  }).join("")}</div>`;
+}
+function liveTick(full){
+  const box = $("#lv"); if (!box){ stopLive(); return; }
+  const cur = lnow(), nx = lnext(), key = (cur ? cur.i : "w" + (nx ? nx.i : "end")) + live.lang;
+  $("#lvclk").innerHTML = `<small>Day ${lday(live.t)} · ${live.run ? (live.lang === "th" ? "กำลังจำลอง" : "Simulating") : (live.lang === "th" ? "เวลาในทริป" : "Trip time")}</small>${lclock(live.t)}`;
+  $("#lvalert").innerHTML = lalert(cur, nx);
+  if (full || key !== live.key){
+    live.key = key;
+    $("#lvcard").innerHTML = lcardHtml(cur, nx) + lthen(cur, nx);
+    $("#lvtl").innerHTML = ltlHtml();
+    box.querySelectorAll("[data-place]").forEach(b => b.onclick = () => { stopLive(); openPlace(b.dataset.place); });
+    box.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { live.t = LSTEPS[+b.dataset.jump].a; liveTick(true); });
+    const say = $("#lvsay");
+    if (say) say.onclick = () => {
+      try {
+        if (live.speaking){ speechSynthesis.cancel(); live.speaking = false; say.innerHTML = `🔊 ${L("listen")}`; return; }
+        const st = STORIES[cur.story][live.lang];
+        const u = new SpeechSynthesisUtterance(`${cur.title}. ${st.hook}`);
+        u.lang = live.lang === "th" ? "th-TH" : "en-US"; u.rate = live.lang === "th" ? 1 : .98;
+        u.onend = () => { live.speaking = false; const b = $("#lvsay"); if (b) b.innerHTML = `🔊 ${L("listen")}`; };
+        speechSynthesis.cancel(); speechSynthesis.speak(u); live.speaking = true; say.innerHTML = `⏹ ${L("stop")}`;
+      } catch (e) { toast("Voice is not available on this phone"); }
+    };
+    const d = lday(live.t);
+    if (d !== live.day){ live.day = d; showRoute(ldayIds(d), "live", false); }
+    const p = cur && cur.place ? P(cur.place) : null;
+    if (p && cur.k === "stop") flyTo(p, 12);
+  }
+  const bar = $("#lvbar"), left = $("#lvleft");
+  if (cur && bar){ bar.style.width = `${Math.min(100, (live.t - cur.a) / (cur.b - cur.a) * 100)}%`; }
+  if (cur && left){
+    const w = cur.b - live.t;
+    left.textContent = cur.k === "move" ? (live.lang === "th" ? `ถึงใน ${lmin(w)}` : `Arriving in ${lmin(w)}`) : cur.k === "sleep" || cur.k === "end" ? "" : (live.lang === "th" ? `${L("leave")} ${cur.end} · ${L("left")} ${lmin(w)}` : `${L("leave")} ${cur.end} · ${lmin(w)} ${L("left")}`);
+  }
+  const wt = $("#lvwait"); if (wt && nx) wt.textContent = `${L("inm")} ${lmin(nx.a - live.t)}`;
+  const pl = $("#lvplay"); if (pl){ pl.textContent = live.run ? "⏸" : "▶"; pl.classList.toggle("on", live.run); }
+  if (!nx && !cur && live.run){ stopLive(); liveTick(); }
+}
+function lskip(){
+  const ev = [];
+  LSTEPS.forEach(st => { ev.push(st.a); if (st.k === "move") ev.push(st.a - 15); if (st.k === "stop" || st.k === "meal") ev.push(st.b - 10); });
+  const n = ev.filter(x => x > live.t + .01).sort((a, b) => a - b)[0];
+  if (n != null){ live.t = n; liveTick(); }
+}
 const VIEWS = {
+  live(){
+    return {title: LIVE.name, snap: "full",
+      body: `<div id="lv"><div class="lvbar"><div class="lvclock" id="lvclk"></div>
+        <div class="lvbtns"><button id="lvplay" aria-label="Simulate the day">▶</button><button id="lvskip" aria-label="Jump to the next moment">⏭</button><button id="lvlang">${live.lang === "th" ? "EN" : "ไทย"}</button><button id="lvreset" aria-label="Start again">↺</button></div>
+        <div class="lvdemo">${live.lang === "th" ? "เดโม · เวลาโดยประมาณ ไม่ใช่ตารางเดินรถจริง · กด ▶ เพื่อจำลองการเดินทาง" : "Demo · rough times, not a timetable · press ▶ to play the day"}</div></div>
+        <div id="lvalert"></div><div id="lvcard"></div><div id="lvtl"></div></div>`,
+      bind(){
+        live.key = null; live.day = 0;
+        $("#lvplay").onclick = () => {
+          if (live.run){ stopLive(); liveTick(); return; }
+          if (!lnow() && !lnext()) live.t = LSTEPS[0].a - 10;
+          live.run = true;
+          live.timer = setInterval(() => {
+            live.t += 2;
+            const nx = lnext(), cur = lnow();
+            if (!cur && nx && nx.a - live.t > 30) live.t = nx.a - 20;
+            liveTick();
+          }, 200);
+          liveTick();
+        };
+        $("#lvskip").onclick = lskip;
+        $("#lvlang").onclick = () => { live.lang = live.lang === "en" ? "th" : "en"; try { speechSynthesis.cancel(); } catch (e) {} live.speaking = false; $("#lvlang").textContent = live.lang === "th" ? "EN" : "ไทย"; $(".lvdemo").textContent = live.lang === "th" ? "เดโม · เวลาโดยประมาณ ไม่ใช่ตารางเดินรถจริง · กด ▶ เพื่อจำลองการเดินทาง" : "Demo · rough times, not a timetable · press ▶ to play the day"; liveTick(true); };
+        $("#lvreset").onclick = () => { stopLive(); live.t = LSTEPS[0].a - 10; liveTick(true); };
+        liveTick(true);
+      }};
+  },
   station(t){
     const st = STATIONS.find(x => x.id === t.id), o = {lat: st.lat, lon: st.lon};
     const near = PLACES.map(p => ({p, d: dist(o, p)})).filter(x => x.d < 1.5).sort((a, b) => a.d - b.d).slice(0, 8);
@@ -1233,6 +1427,7 @@ const VIEWS = {
         <div class="box"><div class="t"><b>Getting there</b><span class="tag ${NOCAR[p.nocar][0]}">${NOCAR[p.nocar][1]}</span></div>${p.station ? `<dl class="acc"><dt>${ic("Train")}<span>From</span></dt><dd>${esc(stripCheck(p.station))}</dd><dt>${ic(/bus/i.test(p.how) ? "Bus" : "Walk")}<span>Then</span></dt><dd>${esc(stripCheck(p.how))}</dd>${p.time ? `<dt>${ic("Clock")}<span>Time</span></dt><dd>${esc(stripCheck(p.time))}</dd>` : ""}</dl>` : `<p>${esc(stripCheck(p.how))}</p>`}${p.anote && !(rare && /infrequent|few trains/i.test(p.anote)) ? `<p class="anote">${esc(stripCheck(p.anote))}</p>` : ""}${unverified ? '<p class="anote chk">Some of this is not confirmed yet. Check before you go.</p>' : ""}${rare ? `<p class="rare">${ic("Clock")}<span>${esc(rare)}</span></p>` : ""}${bus.length ? `<div class="pbus">${bus.map(([k, b]) => `<button class="pb" data-stn="${STATIONS.find(st => (st.buses || []).includes(k))?.id || ""}">${ic("Bus")}<span><b>${esc(b.name)}</b> from ${esc(b.from)}${b.time ? ` · ${esc(b.time)}` : ""}${b.tour ? " · tour" : ""}</span></button>`).join("")}</div>` : ""}<button class="drvbtn" id="driver">${ic("Car")} Show to a taxi driver</button><a class="asrc" href="${esc(p.asrc)}" target="_blank" rel="noopener">Source ↗</a></div>
         ${acts.length ? `<h3>Things to do here</h3>${acts.map(a => `<div class="item"><span class="ic">${ic("Do")}</span><div><b>${esc(a.name)}</b><p>${esc(a.what)} ${esc(stripCheck(a.note))}</p></div></div>`).join("")}` : ""}
         ${foods.length ? `<h3>Eat here</h3>${foods.map(f => `<div class="item"><span class="ic">${ic("Food")}</span><div><b>${esc(f.name)} <span style="color:var(--muted);font-weight:700">${esc(f.jp)}</span></b><p>${esc(f.what)}${f.months && f.months.includes(thisMonth) ? ' <span class="now">In season now.</span>' : ""}</p></div></div>`).join("")}` : ""}
+        ${typeof SOUVS !== "undefined" && SOUVS[id] ? `<h3>🎁 Souvenirs to buy here</h3>${SOUVS[id].map(x => `<div class="item"><span class="ic">${ic("Spark")}</span><div><b>${esc(x.name)} <span style="color:var(--muted);font-weight:700">${esc(x.jp)}</span></b><p>${esc(x.note)} <a href="${x.src}" target="_blank" rel="noopener" style="color:var(--muted)">source</a></p></div></div>`).join("")}` : ""}
         ${evs.length ? `<h3>Events here</h3>${evs.map(e => `<div class="item"><span class="ic">${ic("Event")}</span><div><b>${esc(e.name)}</b><p>${isNow(e) ? '<span class="now">This month.</span> ' : ""}${esc(e.when)}. ${esc(e.note)}</p></div></div>`).join("")}` : ""}
         <p class="note">Pin positions are approximate and opening hours aren't listed yet. Check before you go. Directions open Google Maps.</p>`,
       foot: t.pick ? picker : `<div class="acts">
@@ -1278,7 +1473,7 @@ const VIEWS = {
     if (!exact.length && !extra.length){ extra = all.filter(x => isCar(x.t) === tf.car); extraTitle = "Closest matches"; }
     const pr = tripProgress(), nx = nextStop();
     return {title: "Trips", snap: "full",
-      body: `${myTrip ? `<button class="tcard mine" id="mine"><span class="k2">Your trip</span><b>${esc(myTrip.name)}</b><span>${myTrip.days.length} day${myTrip.days.length > 1 ? "s" : ""} · ${pr.done} of ${pr.total} stops done${nx && nx.p ? ` · Next: ${esc(shortName(nx.p))}` : ""}</span></button>` : ""}
+      body: `${typeof LIVE !== "undefined" ? `<button class="lvfeat" id="livedemo"><span class="k2">✨ Live guide · demo</span><b>${esc(LIVE.name)}</b><span>${esc(LIVE.sub)} · tells you what to do next, when your bus leaves, and the story of each place</span></button>` : ""}${myTrip ? `<button class="tcard mine" id="mine"><span class="k2">Your trip</span><b>${esc(myTrip.name)}</b><span>${myTrip.days.length} day${myTrip.days.length > 1 ? "s" : ""} · ${pr.done} of ${pr.total} stops done${nx && nx.p ? ` · Next: ${esc(shortName(nx.p))}` : ""}</span></button>` : ""}
         <p class="sub" style="margin-top:4px">${myTrip ? "Or pick another trip" : "Pick your days and how you'll get around"}</p>
         ${seg("days", [["1", "1 day"], ["2", "2 days"], ["3", "3+ days"]], tf.days)}
         ${seg("car", [["0", "No car"], ["1", "Rental car"]], tf.car ? "1" : "0")}
@@ -1289,6 +1484,7 @@ const VIEWS = {
         sheet.querySelectorAll("[data-days]").forEach(b => b.onclick = () => { tf.days = b.dataset.days; saveTf(); render({keepScroll: true, keepRoute: true}); });
         sheet.querySelectorAll("[data-car]").forEach(b => b.onclick = () => { tf.car = b.dataset.car === "1"; saveTf(); render({keepScroll: true, keepRoute: true}); });
         const mine = $("#mine"); if (mine) mine.onclick = openMyTrip;
+        const ld = $("#livedemo"); if (ld) ld.onclick = () => push({v: "live"});
         $("#scratch").onclick = () => {
           if (hasStops() && !confirm("Start a new trip? Your current days will be cleared. Your ideas stay.")) return;
           const ideas = myTrip ? myTrip.ideas || [] : [];
@@ -1533,6 +1729,7 @@ initMap();
 render();
 updateBadge();
 if (sharedTrip){ setTab("mytrip"); push({v: "shared", data: sharedTrip}); }
+else if (/[?&]live\b/.test(location.search) && typeof LIVE !== "undefined"){ setTab("trips"); push({v: "live"}); }
 if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
 </body>
