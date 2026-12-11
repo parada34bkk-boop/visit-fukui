@@ -406,6 +406,19 @@ nav.tabs .tbadge{position:absolute;top:-5px;right:-10px;min-width:17px;height:17
 .pwarn{background:#FFF6DC;color:#6B4E0F;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:700;margin:10px 0;line-height:1.45}
 .pwarn p{margin:0}.pwarn p+p{margin-top:6px}
 .tmeta{font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 0 8px}
+.daybar{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:6px 0 10px}
+.daybar label{display:flex;flex-direction:column;gap:3px;background:#F2F7F4;border-radius:12px;padding:7px 8px;min-width:0}
+.daybar label>span{font-size:10.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.daybar select,.daybar b{font:800 13.5px/1.2 inherit;color:var(--ink);background:none;border:0;padding:0;width:100%;min-width:0;text-overflow:ellipsis}
+.mfl{display:block;margin-top:3px}
+.mclosed{font-style:normal;font-weight:800;color:#9A3412;font-size:12px}
+.stayctl{display:flex;align-items:center;gap:8px;margin:-2px 0 8px 40px;font-size:12px;font-weight:800;color:var(--muted)}
+.stayctl button{border:0;background:#E8F1EC;color:var(--action);font:800 12px inherit;border-radius:10px;padding:5px 9px}
+.stayctl b{color:var(--ink);min-width:54px;text-align:center}
+.beenbtn{margin-left:auto;border:1.5px solid #C9D9CF;background:#fff;color:var(--muted);font:800 12px inherit;border-radius:12px;padding:4px 9px;white-space:nowrap}
+.beenbtn.on{background:var(--action);border-color:var(--action);color:#fff}
+.beenhint{display:block;font-size:12px;font-weight:800;color:var(--action);margin-top:4px}
+.lvhow{margin-top:8px;background:#F2F7F4;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;color:var(--ink);line-height:1.4}
 .empty-trip p{font-size:15px;font-weight:700;line-height:1.5;margin:0 0 14px;color:var(--ink)}
 .shared-day{font-size:13px;font-weight:900;color:var(--muted);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.05em}
 nav.tabs svg{width:24px;height:24px}
@@ -1040,6 +1053,7 @@ function tripCard({t, i}){
     <span class="hl">${hi.map(p => `<span class="${tierKey(p.tier)}" title="${esc(shortName(p))}">${ic(p.type)}</span>`).join("")}</span>
     <b>${esc(t.name)}</b><span>${esc(t.blurb)}</span>
     <span class="route">${ic(isCar(t) ? "Car" : "Train")}${esc(t.start)} → ${esc(t.end)}</span>
+    ${(() => { const b = tripPlaces(t).filter(p => isBeen(p.id)); return b.length ? `<span class="beenhint">✓ You've been to ${b.length} of these: ${b.map(p => esc(shortName(p))).join(", ")}</span>` : ""; })()}
     ${n.now.length || n.warn.length ? `<span class="pills">${n.now.map(x => `<span class="pill now">${MONTHS[thisMonth - 1]}: ${esc(x)}</span>`).join("")}${n.warn.map(x => `<span class="pill warn">${esc(x)}</span>`).join("")}</span>` : ""}
   </button>`;
 }
@@ -1053,9 +1067,16 @@ function tripProgress(){
 function newTripFrom(i){
   const t = TRIPS[i], days = [...new Set(t.stops.map(s => s.day))], ideas = myTrip ? myTrip.ideas || [] : [];
   const dayIds = days.map(d => [...new Set(t.stops.filter(s => s.day === d && s.place).map(s => s.place))]);
-  myTrip = {name: t.name, from: i, done: [], days: dayIds, ideas: ideas.filter(id => !dayIds.some(d => d.includes(id)))};
+  const been = beenList(), skipped = [...new Set(dayIds.flat().filter(id => been.includes(id)))];
+  const nn = nightsOf(t);
+  myTrip = {name: t.name, from: i, done: [], days: dayIds.map(d => d.filter(id => !been.includes(id))), ideas: ideas.filter(id => !dayIds.some(d => d.includes(id))), arrive: nn.arrive, stays: nn.stays, starts: nn.starts, stayOv: {}, skipped};
   myDay = 0; persist();
+  return skipped;
 }
+/* places you've been to before (kept on this phone) */
+const beenList = () => { try { return JSON.parse(localStorage.getItem("vf-been") || "[]"); } catch (e) { return []; } };
+const isBeen = id => beenList().includes(id);
+const toggleBeen = id => { const b = beenList(), on = !b.includes(id); try { localStorage.setItem("vf-been", JSON.stringify(on ? [...b, id] : b.filter(x => x !== id))); } catch (e) {} return on; };
 const ensureTrip = () => { if (!myTrip){ myTrip = {name: "My Fukui trip", from: null, done: [], days: [[]], ideas: []}; myDay = 0; } if (!myTrip.ideas) myTrip.ideas = []; return myTrip; };
 const isIdea = id => !!(myTrip && myTrip.ideas && myTrip.ideas.includes(id));
 /* put a place in one spot of the trip: "idea", a day number, "new" (a new day) or null (take it out) */
@@ -1090,8 +1111,34 @@ function legRaw(a, b, car){
 /* without a car, the Shinkansen is often the quick way along the north-south line:
    Awara-Onsen, Fukui, Echizen-Takefu, Tsuruga (hours from Awara-Onsen), plus ~15 min to wait */
 const SHINKANSEN = [["s-awara", 0], ["s-fukui", .13], ["s-takefu", .32], ["s-tsuruga", .5]].map(([id, h]) => ({st: STATIONS.find(x => x.id === id), h}));
+/* the place's own "getting there" line, when the leg starts or ends at the station it names:
+   "Eiheiji Liner express bus, direct · About 30 min" beats a guess from the distance */
+function accessMin(p, st){
+  const stn = p.station || "", tm = p.time || "", nm = st.name;
+  if (!nm || !stn.includes(nm)) return null;
+  const from = tm.match(new RegExp("(\\d+)\\s*min[^,;]*?from " + nm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  if (from) return +from[1];
+  if (/ or /.test(stn)) return null;
+  if (/^0 min/.test(tm)) return 3;
+  const hm = tm.match(/(\d+)\s*h(?:\s*(\d+)\s*min)?/);
+  if (hm) return +hm[1] * 60 + (+hm[2] || 0);
+  const ms = [...tm.matchAll(/(\d+)\s*min/g)].map(m => +m[1]);
+  if (!ms.length) return null;
+  return /\+/.test(tm) ? ms.reduce((a, b) => a + b, 0) : ms[0];
+}
+function accessLeg(p, st, d, back){
+  const m = accessMin(p, st); if (m == null) return null;
+  const walk = m <= 5 || (/walk/i.test(p.how || "") && !/bus|train|taxi|railway|line/i.test(p.how || ""));
+  const how = walk ? (/^walk$/i.test(stripCheck(p.how).trim()) || m <= 5 ? "" : stripCheck(p.how)) : `${stripCheck(p.how)}${p.time ? " · " + stripCheck(p.time) : ""}`;
+  return {h: m / 60 + (walk ? 0 : .17), mode: walk ? "walk" : "transit", d, how: how && back ? `Back the same way: ${how}` : how, real: true};
+}
 function legOf(a, b, car){
   const r = legRaw(a, b, car);
+  if (!car){
+    const isSt = x => x && /^s-/.test(x.id || "");
+    const al = isSt(a) && b.station ? accessLeg(b, a, r.d) : isSt(b) && a.station ? accessLeg(a, b, r.d, true) : null;
+    if (al) return al;
+  }
   if (car || r.mode === "walk") return r;
   const near = x => SHINKANSEN.reduce((m, s) => dist(x, s.st) < dist(x, m.st) ? s : m);
   const sa = near(a), sb = near(b);
@@ -1099,28 +1146,75 @@ function legOf(a, b, car){
   const h = legRaw(a, sa.st, false).h + .25 + Math.abs(sa.h - sb.h) + legRaw(sb.st, b, false).h;
   return h < r.h ? {...r, h, sk: true} : r;
 }
-const baseOf = id => STATIONS.find(s => s.id === id) || STATIONS[0];
+/* where you can sleep: the stations, plus two places people stay that aren't at a station: the Awara hot spring town and the temple town at Eiheiji */
+const STAYS = () => [...STATIONS, ...[["l-awara", "awara", "Awara Onsen (hot spring town)"], ["l-eiheiji", "eiheiji", "Eiheiji temple town"]].filter(([, pid]) => P(pid)).map(([id, pid, name]) => ({id, name, lat: P(pid).lat, lon: P(pid).lon}))];
+const baseOf = id => STAYS().find(s => s.id === id) || STATIONS[0];
+const stayName = id => baseOf(id).name.replace(/ Stn$/, "");
+/* one night per day: stays[d] is where you sleep after day d (on the last day, where you head home from) */
+function normStays(){
+  if (!myTrip) return;
+  const b = (myTrip.opt && myTrip.opt.base) || "s-fukui", n = myTrip.days.length;
+  myTrip.stays = (myTrip.stays || []).slice(0, n); while (myTrip.stays.length < n) myTrip.stays.push(myTrip.stays[myTrip.stays.length - 1] || b);
+  myTrip.starts = (myTrip.starts || []).slice(0, n); while (myTrip.starts.length < n) myTrip.starts.push(null);
+  if (!myTrip.arrive) myTrip.arrive = b;
+  myTrip.stayOv = myTrip.stayOv || {};
+}
+/* the options for one day of your trip: where it starts and ends, when it starts, your own stay times */
+function dayOpt(d){
+  const o = tripOpt(); if (!myTrip) return o; normStays();
+  return {...o, from: d === 0 ? myTrip.arrive : myTrip.stays[d - 1], to: myTrip.stays[d], start: myTrip.starts[d], stayOv: myTrip.stayOv, last: d === myTrip.days.length - 1, multi: myTrip.days.length > 1};
+}
+/* nights of a ready-made trip, read from its stops: "Stay near Fukui Stn", "Stay in Ono", "stay the night" at Awara... */
+const STAY_WORD = {Fukui: "s-fukui", Takefu: "s-takefu", Ono: "s-ono", Obama: "s-obama", Awara: "s-awara", Tsuruga: "s-tsuruga", Katsuyama: "s-katsuyama", Mikuni: "s-mikuni"};
+function nightsOf(t){
+  const byName = n => (STATIONS.find(s => s.name === n) || STATIONS[0]).id;
+  const days = [...new Set(t.stops.map(s => s.day))], start = byName(t.start);
+  const stays = days.map((d, k) => {
+    if (k === days.length - 1) return byName(t.end);
+    const txt = t.stops.filter(s => s.day === d).map(s => `${s.stop} · ${s.tip}`).join(" | ");
+    if (/Hakujukan/.test(txt)) return "l-eiheiji";
+    const m = txt.match(/Stay (?:near|in) (?:the )?([A-Z][a-z]+)/); if (m && STAY_WORD[m[1]]) return STAY_WORD[m[1]];
+    if (/stay the night/i.test(txt)) { const last = t.stops.filter(s => s.day === d && s.place).pop(); if (last && last.place === "awara") return "l-awara"; }
+    return start;
+  });
+  /* start a little before a very early first stop (dawn castle, morning service) */
+  const starts = days.map(d => { const f = t.stops.find(s => s.day === d); const h = f ? hm(f.time) / 60 : 9; return h < 8.5 ? Math.max(4.5, Math.floor((h - .75) * 2) / 2) : null; });
+  return {arrive: start, stays, starts};
+}
 const clock = h => { const m = Math.round(h * 12) * 5; return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`; };
 const dur = h => { const m = Math.max(5, Math.round(h * 12) * 5); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
-const legTxt = l => l.mode === "walk" ? `${dur(l.h)} walk` : l.mode === "drive" ? `~${dur(l.h)} drive · ${fmtDist(l.d / 1.3)}` : `~${dur(l.h)} by ${l.sk ? "Shinkansen + local" : "train or bus"} · ${fmtDist(l.d / 1.3)}`;
+const legTxt = l => l.real ? (l.mode === "walk" ? `${dur(l.h)} walk${l.how ? " · " + esc(l.how) : ""}` : `${esc(l.how)} · plan ${dur(l.h)} with waiting`) : l.mode === "walk" ? `${dur(l.h)} walk` : l.mode === "drive" ? `~${dur(l.h)} drive · ${fmtDist(l.d / 1.3)}` : `~${dur(l.h)} by ${l.sk ? "Shinkansen + local" : "train or bus"} · ${fmtDist(l.d / 1.3)} · rough guess, check Directions`;
+/* things to know about a stop before you plan on it: closing days, best at dawn */
+function stopFlags(p, t){
+  const f = [];
+  const cl = (p.best || "").match(/Closed[^.;]*/i); if (cl) f.push(`<em class="mclosed">⚠ ${esc(cl[0])}</em>`);
+  if (/dawn/i.test(p.best || "") && t > 8) f.push(`<em class="mclosed">⚠ Best at dawn. You get there at ${clock(t)}: stay nearby the night before or take a taxi</em>`);
+  return f.join(" ");
+}
 const tripOpt = () => ({base: (myTrip && myTrip.opt && myTrip.opt.base) || "s-fukui", pace: (myTrip && myTrip.opt && myTrip.opt.pace) || "normal", car: !tripNoCar()});
 /* one day, in order: leave the base, each stop with its time, lunch around noon, back to the base */
+const spareTxt = pl => pl.over ? "Runs late" : pl.len > pl.budget ? "Ends in the evening" : `${dur(pl.budget - pl.len)} spare`;
+const stayOf = (p, o) => o.stayOv && o.stayOv[p.id] != null ? o.stayOv[p.id] : stayH(p, o.pace);
+const eveningSpot = p => p.type === "Food" || p.type === "Onsen" || /evening|sunset|night/i.test(p.best || "");
 function dayPlan(ids, o){
-  const pc = PACES[o.pace] || PACES.normal, base = baseOf(o.base), ps = ids.map(P).filter(Boolean);
+  const pc = PACES[o.pace] || PACES.normal, base = baseOf(o.from || o.base), endB = baseOf(o.to || o.base), ps = ids.map(P).filter(Boolean);
   if (!ps.length) return null;
-  let t = pc.start, prev = base, lunch = false;
+  const t0 = o.start != null ? o.start : pc.start;
+  let t = t0, prev = base, lunch = false, lastIn = t0;
   const rows = [{k: "start", t, name: base.name}];
   ps.forEach((p, i) => {
     const l = legOf(prev, p, o.car); rows.push({k: "leg", ...l}); t += l.h;
-    const h = stayH(p, o.pace);
+    const h = stayOf(p, o);
     /* eat before this stop if we arrive late morning and the visit would run well past lunchtime */
-    if (!lunch && (t >= 12.75 || (t >= 11.5 && t + h > 13.5))){ rows.push({k: "lunch", t, near: p}); t += 1; lunch = true; } rows.push({k: "stop", t, h, p, i}); t += h;
+    if (!lunch && (t >= 12.75 || (t >= 11.5 && t + h > 13.5))){ rows.push({k: "lunch", t, near: p}); t += 1; lunch = true; } rows.push({k: "stop", t, h, p, i}); lastIn = t; t += h;
     if (!lunch && t >= 11.75 && i < ps.length - 1){ rows.push({k: "lunch", t, near: p}); t += 1; lunch = true; }
     prev = p;
   });
-  const l = legOf(prev, base, o.car); rows.push({k: "leg", ...l}); t += l.h;
-  rows.push({k: "end", t, name: base.name});
-  return {rows, start: pc.start, end: t, len: t - pc.start, budget: pc.end - pc.start, over: t > pc.end + .05};
+  const l = legOf(prev, endB, o.car); rows.push({k: "leg", ...l}); t += l.h;
+  rows.push({k: "end", t, name: endB.name, how: o.multi ? (o.last ? "home" : "stay") : (endB.id !== base.id ? "stay" : "back")});
+  /* a dinner, an onsen or a sunset to finish the day is meant to be late: only the arrival there has to fit */
+  const lastP = ps[ps.length - 1], over = eveningSpot(lastP) ? lastIn > pc.end + .05 : t > pc.end + .05;
+  return {rows, start: t0, end: t, len: t - t0, budget: Math.max(1, pc.end - t0), over};
 }
 /* shortest loop from the base through the places: nearest neighbour, then 2-opt */
 function orderLoop(ids, o){
@@ -1240,13 +1334,14 @@ function timeline(plan, {edit = false, day = null} = {}){
   let html = "";
   plan.rows.forEach(r => {
     if (r.k === "start") html += `<div class="tl-end"><span class="tt">${clock(r.t)}</span><span class="dot"></span>Leave ${esc(r.name)}</div>`;
-    else if (r.k === "end") html += `<div class="tl-end"><span class="tt">${clock(r.t)}</span><span class="dot"></span>Back at ${esc(r.name)}</div>`;
+    else if (r.k === "end") html += `<div class="tl-end"><span class="tt">${clock(r.t)}</span><span class="dot"></span>${r.how === "home" ? `Going home from ${esc(r.name)}` : r.how === "stay" ? `🛏 Tonight: ${esc(r.name)}` : `Back at ${esc(r.name)}`}</div>`;
     else if (r.k === "leg") html += `<div class="leg">${legTxt(r)}</div>`;
     else if (r.k === "lunch") html += `<div class="tl-lunch">${ic("Food")} ${clock(r.t)} Lunch near ${esc(shortName(r.near))} · 1 h</div>`;
     else {
       const p = r.p, k = r.i, id = p.id, done = day != null && myTrip.done.includes(day + ":" + id);
       const flag = carOnly(p) && tripNoCar() ? `<em class="mcar">${ic("Car")}Needs a car</em> · ` : rareNote(p) && tripNoCar() ? `<em class="mrare">Few trains</em> · ` : "";
-      html += `<div class="mstop ${done ? "isdone" : ""}">${day != null ? `<button class="k ${done ? "done" : ""}" data-done="${id}" aria-label="${done ? "Mark as not done" : "Mark as done"}" aria-pressed="${done}">${done ? "✓" : k + 1}</button>` : `<span class="k">${k + 1}</span>`}<button class="tx" data-place="${id}"><b>${esc(shortName(p))}</b><span><span class="tt">${clock(r.t)}</span> · ${dur(r.h)} · ${flag}${esc(p.area)}</span></button>${edit ? `<span class="ctl"><button data-up="${k}" aria-label="Move up">↑</button><button data-down="${k}" aria-label="Move down">↓</button><button data-rm="${k}" aria-label="Remove">✕</button></span>` : `<i class="chev">${ic("Back")}</i>`}</div>`;
+      const fl = stopFlags(p, r.t);
+      html += `<div class="mstop ${done ? "isdone" : ""}">${day != null ? `<button class="k ${done ? "done" : ""}" data-done="${id}" aria-label="${done ? "Mark as not done" : "Mark as done"}" aria-pressed="${done}">${done ? "✓" : k + 1}</button>` : `<span class="k">${k + 1}</span>`}<button class="tx" data-place="${id}"><b>${esc(shortName(p))}</b><span><span class="tt">${clock(r.t)}</span> · ${dur(r.h)} · ${flag}${esc(p.area)}</span>${fl ? `<span class="mfl">${fl}</span>` : ""}</button>${edit ? `<span class="ctl"><button data-up="${k}" aria-label="Move up">↑</button><button data-down="${k}" aria-label="Move down">↓</button><button data-rm="${k}" aria-label="Remove">✕</button></span>` : `<i class="chev">${ic("Back")}</i>`}</div>${edit && day != null ? `<div class="stayctl"><span>Time here</span><button data-sm="${id}" aria-label="15 minutes less">−15 min</button><b>${dur(r.h)}</b><button data-sp="${id}" aria-label="15 minutes more">+15 min</button></div>` : ""}`;
     }
   });
   return html;
@@ -1262,23 +1357,26 @@ function mySteps(){
   if (!myTrip) return [];
   const o = tripOpt(), out = [], hh = h => lclock(Math.round(h * 12) * 5);
   myTrip.days.forEach((ids, d) => {
-    const plan = dayPlan(ids, o); if (!plan) return;
+    const plan = dayPlan(ids, dayOpt(d)); if (!plan) return;
     let prevName = plan.rows[0].name;
     plan.rows.forEach((r, k) => {
       const day = d + 1;
       if (r.k === "start") out.push({day, k: "stop", t: hh(r.t - .25), end: hh(r.t), title: `Start at ${r.name}`, note: "Your day starts here."});
       else if (r.k === "leg"){
         const nxt = plan.rows.slice(k + 1).find(x => x.k === "stop" || x.k === "end"), to = nxt ? (nxt.k === "stop" ? shortName(nxt.p) : nxt.name) : "";
-        const mode = r.mode === "walk" ? "walk" : r.mode === "drive" ? "taxi" : "train";
-        out.push({day, k: "move", mode, t: hh(r.t || (out.length ? 0 : 0)), end: "", title: r.mode === "walk" ? `Walk to ${to}` : r.mode === "drive" ? `Drive to ${to}` : `${r.sk ? "Shinkansen + local train" : "Train or bus"} to ${to}`, from: prevName, to, h: r.h});
+        const mode = r.mode === "walk" ? "walk" : r.mode === "drive" ? "taxi" : r.how && /bus/i.test(r.how) && !/train|railway/i.test(r.how) ? "bus" : "train";
+        const how = r.real ? r.how : r.mode === "transit" ? "Rough time. Open Directions for the real train or bus and its times." : "";
+        out.push({day, k: "move", mode, t: hh(r.t || (out.length ? 0 : 0)), end: "", title: r.mode === "walk" ? `Walk to ${to}` : r.mode === "drive" ? `Drive to ${to}` : r.real ? `${mode === "bus" ? "Bus" : "Train"} to ${to}` : `${r.sk ? "Shinkansen + local train" : "Train or bus"} to ${to}`, how, from: prevName, to, h: r.h});
       }
       else if (r.k === "lunch") out.push({day, k: "meal", place: r.near.id, t: hh(r.t), end: hh(r.t + 1), title: `Lunch near ${shortName(r.near)}`, note: foodsAt(r.near.id).slice(0, 2).map(f => f.name).join(" or ") || "Find a local place to eat."});
       else if (r.k === "stop"){ out.push({day, k: "stop", place: r.p.id, t: hh(r.t), end: hh(r.t + r.h), title: shortName(r.p), story: STORIES[r.p.id] ? r.p.id : null}); prevName = shortName(r.p); }
-      else if (r.k === "end") out.push({day, k: "end", t: hh(r.t), end: hh(r.t + .5), title: `Back at ${r.name}`, note: "That's the day."});
+      else if (r.k === "end") out.push({day, k: r.how === "stay" ? "sleep" : "end", t: hh(r.t), end: hh(r.t + .5), title: r.how === "home" ? `Going home from ${r.name}` : r.how === "stay" ? `Tonight: ${r.name}` : `Back at ${r.name}`, note: r.how === "stay" ? `Check in near ${r.name}. Tomorrow starts here.` : r.how === "home" ? "That's the trip. Safe travels!" : "That's the day."});
     });
   });
   /* legs have no start time in the plan rows: they start when the step before ends */
-  out.forEach((x, k) => { if (x.k === "move"){ const pv = out[k - 1], nx = out[k + 1]; x.t = pv ? pv.end : x.t; x.end = nx && hm(nx.t) > hm(x.t) ? nx.t : lclock(hm(x.t) + Math.max(5, Math.round(x.h * 12) * 5)); } });
+  out.forEach((x, k) => { if (x.k === "move"){ const pv = out[k - 1], nx = out[k + 1]; x.t = pv ? pv.end : x.t; x.end = nx && hm(nx.t) > hm(x.t) ? nx.t : lclock(hm(x.t) + Math.max(5, Math.round(x.h * 12) * 5));
+    /* never let the next step start before you get there */
+    if (nx && hm(nx.t) < hm(x.end)){ const sh = hm(x.end) - hm(nx.t); nx.t = x.end; nx.end = lclock(hm(nx.end) + sh); } } });
   return lfin(out);
 }
 const realT = () => { const n = new Date(); return (live.day0 || 0) * 1440 + n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; };
@@ -1328,7 +1426,7 @@ function lcardHtml(cur, nx){
     const tp = to ? P(to.place) : null;
     return `<div class="lvcard"><div class="lvin"><div class="lvk">${tx.onway} · ${m[1]}</div>
       <div class="lvmove" style="margin-top:8px"><span class="bi">${ic(m[0])}</span><div><div class="lvt" style="font-size:19px">${esc(cur.title)}</div><div class="lvsub">${esc(cur.jp || "")}</div></div></div>
-      <div class="lvsub" style="margin-top:10px">${esc(cur.from)} → <b style="color:var(--ink)">${esc(cur.to)}</b><br>${tx.leaves} ${cur.t} · ${tx.arrives} ${cur.end}</div>
+      <div class="lvsub" style="margin-top:10px">${esc(cur.from)} → <b style="color:var(--ink)">${esc(cur.to)}</b><br>${tx.leaves} ${cur.t} · ${tx.arrives} ${cur.end}</div>${cur.how ? `<div class="lvhow">${esc(cur.how)}</div>` : ""}
       <div class="lvprog"><i id="lvbar"></i></div><div class="lvleft" id="lvleft"></div>
       <div class="lvacts">${tp ? `<a class="pri" href="${gmapsUrl(tp)}" target="_blank" rel="noopener">${ic("Route")} ${tx.dir}</a>` : ""}${cur.mode === "bus" ? `<a href="${BUS_INFO}" target="_blank" rel="noopener">${ic("Clock")} ${live.lang === "th" ? "เวลารถจริง" : "Real bus times"} ↗</a>` : ""}</div></div></div>`;
   }
@@ -1469,7 +1567,7 @@ const VIEWS = {
     return {
       title: shortName(p),
       body: `${photoSrcs(p).length ? `<figure class="pic photo ${tk}">${ic(p.type)}${photoHtml(p)}<figcaption>${esc(p.credit || PHOTO_CREDIT)}</figcaption></figure>` : `<div class="photo ${tk}">${ic(p.type)}<span>Photo coming soon</span></div>`}
-        <div class="meta"><span class="tier ${tk}">${esc(p.tier)}</span><span>${esc(p.jp)} · ${esc(p.area)}</span></div>
+        <div class="meta"><span class="tier ${tk}">${esc(p.tier)}</span><span>${esc(p.jp)} · ${esc(p.area)}</span><button class="beenbtn ${isBeen(id) ? "on" : ""}" id="been" aria-pressed="${isBeen(id)}">${isBeen(id) ? "✓ Been there" : "Been here before?"}</button></div>
         <div class="pills"><span class="pill g">${fmtDist(d)} ${here ? "away" : "from Fukui Stn"}</span><span class="pill">${esc(p.best)}</span></div>
         <p class="why">${esc(p.why)}</p>${p.df ? `<a class="dfmore" href="${esc(p.df)}" target="_blank" rel="noopener">More photos and details on DISCOVER FUKUI ↗</a>` : ""}
         <div class="box"><div class="t"><b>Getting there</b><span class="tag ${NOCAR[p.nocar][0]}">${NOCAR[p.nocar][1]}</span></div>${p.station ? `<dl class="acc"><dt>${ic("Train")}<span>From</span></dt><dd>${esc(stripCheck(p.station))}</dd><dt>${ic(/bus/i.test(p.how) ? "Bus" : "Walk")}<span>Then</span></dt><dd>${esc(stripCheck(p.how))}</dd>${p.time ? `<dt>${ic("Clock")}<span>Time</span></dt><dd>${esc(stripCheck(p.time))}</dd>` : ""}</dl>` : `<p>${esc(stripCheck(p.how))}</p>`}${p.anote && !(rare && /infrequent|few trains/i.test(p.anote)) ? `<p class="anote">${esc(stripCheck(p.anote))}</p>` : ""}${unverified ? '<p class="anote chk">Some of this is not confirmed yet. Check before you go.</p>' : ""}${rare ? `<p class="rare">${ic("Clock")}<span>${esc(rare)}</span></p>` : ""}${bus.length ? `<div class="pbus">${bus.map(([k, b]) => `<button class="pb" data-stn="${STATIONS.find(st => (st.buses || []).includes(k))?.id || ""}">${ic("Bus")}<span><b>${esc(b.name)}</b> from ${esc(b.from)}${b.time ? ` · ${esc(b.time)}` : ""}${b.tour ? " · tour" : ""}</span></button>`).join("")}</div>` : ""}<button class="drvbtn" id="driver">${ic("Car")} Show to a taxi driver</button><a class="asrc" href="${esc(p.asrc)}" target="_blank" rel="noopener">Source ↗</a></div>
@@ -1485,6 +1583,7 @@ const VIEWS = {
       bind(){
         sheet.querySelectorAll("[data-stn]").forEach(b => { if (b.dataset.stn) b.onclick = () => openStation(b.dataset.stn); });
         $("#driver").onclick = () => showDriver(p);
+        const bn = $("#been"); if (bn) bn.onclick = () => { const on = toggleBeen(id); render({keepScroll: true, keepRoute: true}); toast(on ? "Marked as been there. Ready-made trips will skip it" : "Unmarked"); };
         const add = $("#add"); if (add) add.onclick = () => { t.pick = true; render({keepScroll: true, keepRoute: true}); };
         const px = $("#pickx"); if (px) px.onclick = () => { t.pick = false; render({keepScroll: true, keepRoute: true}); };
         sheet.querySelectorAll("[data-put]").forEach(b => b.onclick = () => {
@@ -1550,20 +1649,21 @@ const VIEWS = {
       html += `<div class="stop"><span class="tm">${esc(s.time)}</span>${s.place ? `<button class="bx" data-place="${s.place}">` : '<div class="bx">'}<b>${esc(s.stop)}</b>${k === 0 && s.how ? `<span>${esc(stripCheck(s.how))}</span><br>` : ""}${s.tip ? `<span>${esc(s.tip)}</span>` : ""}${off ? `<br><span style="color:var(--warn);font-weight:900">Not on in ${MONTH_LONG[thisMonth - 1]}</span>` : ""}${s.place ? `<i class="chev">${ic("Back")}</i></button>` : "</div>"}</div>`;
     });
     const mine = myTrip && myTrip.from === t.i;
+    const beenHere = tripPlaces(tr).filter(p => isBeen(p.id));
     return {title: tr.name, snap: "half",
       body: `<div class="pills"><span class="pill">${esc(tr.length)}</span><span class="pill ${isCar(tr) ? "" : "g"}">${isCar(tr) ? "Rental car" : "No car needed"}</span><span class="pill">${esc(tr.start)} → ${esc(tr.end)}</span>${n.now.map(x => `<span class="pill now">${MONTHS[thisMonth - 1]}: ${esc(x)}</span>`).join("")}</div>
         ${days.length > 1 ? `<div class="days sticky">${days.map(d => `<button data-day="${d}" aria-pressed="${d === t.day}">Day ${d}</button>`).join("")}</div>` : '<div style="height:10px"></div>'}
         ${html}
         <div class="hint">Times are a rough plan. Anything marked "not checked yet" needs checking before you go. Tap a stop to see it.</div>`,
-      foot: mine ? `<button class="cta" id="usetrip">Open your trip</button>` : `<button class="cta" id="usetrip">Use this trip</button><p class="fnote">You can change the stops after</p>`,
+      foot: mine ? `<button class="cta" id="usetrip">Open your trip</button>` : `<button class="cta" id="usetrip">Use this trip</button><p class="fnote">${beenHere.length ? `You've been to ${beenHere.map(p => esc(shortName(p))).join(", ")}: they'll be skipped` : "You can change the stops after"}</p>`,
       bind(v){
         sheet.querySelectorAll("[data-day]").forEach(b => b.onclick = () => { v.day = +b.dataset.day; render(); });
         $("#usetrip").onclick = () => {
           if (mine){ if (tab === "mytrip") back(); else openMyTrip(); return; }
           if (hasStops() && !confirm(`Use "${tr.name}"? Your current days will be replaced. Your ideas stay.`)) return;
-          newTripFrom(v.i);
+          const sk = newTripFrom(v.i);
           if (tab === "trips") stacks.trips = [{v: "trips"}];
-          openMyTrip(); toast("This is your trip now");
+          openMyTrip(); toast(sk.length ? `Skipped ${sk.map(id => shortName(P(id))).join(", ")}: you've been` : "This is your trip now", sk.length ? "Put back" : undefined, sk.length ? () => { const t2 = TRIPS[myTrip.from]; const days = [...new Set(t2.stops.map(s => s.day))]; myTrip.days = days.map(d => [...new Set(t2.stops.filter(s => s.day === d && s.place).map(s => s.place))]); myTrip.skipped = []; persist(); render(); } : undefined);
         };
       }};
   },
@@ -1576,16 +1676,24 @@ const VIEWS = {
     myTrip.done = myTrip.done || [];
     if (myDay >= myTrip.days.length) myDay = 0;
     const ids = myTrip.days[myDay], edit = !!t.edit;
-    const o = tripOpt(), plan = dayPlan(ids, o);
+    const o = dayOpt(myDay), plan = dayPlan(ids, o);
+    const pc0 = PACES[o.pace] || PACES.normal, lastD = myDay === myTrip.days.length - 1;
+    const stOpts = cur => STAYS().map(st => `<option value="${st.id}" ${st.id === cur ? "selected" : ""}>${esc(st.name.replace(/ Stn$/, ""))}</option>`).join("");
+    const tOpts = cur => [`<option value="" ${cur == null ? "selected" : ""}>${clock(pc0.start)} (usual)</option>`, ...Array.from({length: 21}, (_, k) => 4.5 + k * .5).map(h => `<option value="${h}" ${cur === h ? "selected" : ""}>${clock(h)}</option>`)].join("");
+    const daybar = `<div class="daybar">
+      <label><span>${myDay === 0 ? "Start from" : "From"}</span>${myDay === 0 ? `<select id="darr" aria-label="Where day 1 starts">${stOpts(myTrip.arrive)}</select>` : `<b>${esc(stayName(myTrip.stays[myDay - 1]))}</b>`}</label>
+      <label><span>Start at</span><select id="dstart" aria-label="Start time">${tOpts(myTrip.starts[myDay])}</select></label>
+      <label><span>${lastD && myTrip.days.length > 1 ? "Going home from" : "🛏 Tonight"}</span><select id="dstay" aria-label="${lastD ? "Where you head home from" : "Where you sleep tonight"}">${stOpts(myTrip.stays[myDay])}</select></label></div>`;
     const html = plan ? timeline(plan, {edit, day: myDay}) : "";
     const total = myTrip.days.reduce((a, d) => a + d.length, 0) + myTrip.ideas.length;
     const nx = nextStop(), nxToday = nx && nx.day === myDay ? nx.p : null;
     return {title: myTrip.name, snap: "half",
       right: `${edit ? "" : `<button class="hb" id="share" aria-label="Share this trip"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M6 12H5v8.5h14V12h-1"/></svg></button>`}<button class="hb txt" id="edit">${edit ? "Done" : "Edit"}</button>`,
       body: `<div class="days sticky">${myTrip.days.map((d, k) => `<button data-mday="${k}" aria-pressed="${k === myDay}">Day ${k + 1}${d.length ? " · " + d.length : ""}</button>`).join("")}${edit ? `<button id="addday" aria-label="Add a day">+ Day</button>` : ""}</div>
+        ${daybar}
         ${plan && !edit ? `<button class="lvfeat" id="startlive" style="margin:6px 0 10px"><span class="k2">▶ Start trip guide</span><b>Day ${myDay + 1}: let the app guide you</b><span>What to do now, when to leave, the story of each place and what to buy</span></button>` : ""}
         ${total >= 2 && !edit ? `<button class="planbtn" id="plan"><span class="pi">${ic("Spark")}</span><span><b>${myTrip.opt ? "Re-plan my route" : "Plan my route for me"}</b><small>${myTrip.opt ? "Change the days, start station or pace" : "Sorts the order, splits the days and sets the times"}</small></span></button>` : ""}
-        ${plan ? `<div class="sum"><span>Day ${myDay + 1} · ${clock(plan.start)} to ${clock(plan.end)}</span><span style="color:${plan.over ? "var(--must)" : "var(--muted)"}">${plan.over ? "Runs late" : `${dur(plan.budget - plan.len)} spare`}</span></div><div class="meter ${plan.over ? "over" : ""}"><i style="width:${Math.min(100, plan.len / plan.budget * 100)}%"></i></div><p class="tmeta">From ${esc(baseOf(o.base).name)} · ${PACES[o.pace].label} pace · ${o.car ? "Rental car" : "No car"} · times are estimates</p>${html}` : '<div class="empty">No stops on this day yet.</div>'}
+        ${plan ? `<div class="sum"><span>Day ${myDay + 1} · ${clock(plan.start)} to ${clock(plan.end)}</span><span style="color:${plan.over ? "var(--must)" : "var(--muted)"}">${spareTxt(plan)}</span></div><div class="meter ${plan.over ? "over" : ""}"><i style="width:${Math.min(100, plan.len / plan.budget * 100)}%"></i></div><p class="tmeta">${esc(baseOf(o.from).name)} → ${esc(baseOf(o.to).name)} · ${PACES[o.pace].label} pace · ${o.car ? "Rental car" : "No car"} · times are estimates${edit ? " · use −15 / +15 to set your own time at each stop" : ""}</p>${html}` : '<div class="empty">No stops on this day yet.</div>'}
         <button class="ghost" id="addstops">${ic("Do")} Add stops from the map</button>
         <div class="ideas-h"><h3>Ideas${myTrip.ideas.length ? ` (${myTrip.ideas.length})` : ""}</h3><small>Saved, not in a day yet</small></div>
         ${myTrip.ideas.length ? myTrip.ideas.map(P).filter(Boolean).map(p => `<div class="idea-row"><span class="dd ${tierKey(p.tier)}"></span><button class="tx" data-place="${p.id}"><b>${esc(shortName(p))}</b><span>${carOnly(p) && tripNoCar() ? "Needs a car · " : ""}${esc(p.area)}</span></button><button class="put" data-put="${p.id}">+ Day ${myDay + 1}</button><button class="x" data-unidea="${p.id}" aria-label="Remove from ideas">✕</button></div>`).join("") : '<p class="hint" style="margin-top:0">Add places in any order: tap <b>Add to trip → Ideas</b> on any place. Then <b>Plan my route for me</b> puts them into days with times.</p>'}
@@ -1596,7 +1704,13 @@ const VIEWS = {
         sheet.querySelectorAll("[data-mday]").forEach(b => b.onclick = () => { myDay = +b.dataset.mday; render(); });
         const pl = $("#plan"); if (pl) pl.onclick = () => push({v: "plan"});
         const sl = $("#startlive"); if (sl) sl.onclick = () => startLive("mine");
-        const ad = $("#addday"); if (ad) ad.onclick = () => { myTrip.days.push([]); myDay = myTrip.days.length - 1; persist(); render(); };
+        const ad = $("#addday"); if (ad) ad.onclick = () => { myTrip.days.push([]); normStays(); myDay = myTrip.days.length - 1; persist(); render(); };
+        const da = $("#darr"); if (da) da.onchange = () => { myTrip.arrive = da.value; persist(); render({keepScroll: true}); };
+        const ds = $("#dstart"); if (ds) ds.onchange = () => { myTrip.starts[myDay] = ds.value === "" ? null : +ds.value; persist(); render({keepScroll: true}); };
+        const dy = $("#dstay"); if (dy) dy.onchange = () => { myTrip.stays[myDay] = dy.value; persist(); render({keepScroll: true}); toast(lastD && myTrip.days.length > 1 ? `Going home from ${stayName(dy.value)}` : `Tonight: ${stayName(dy.value)}. Day ${myDay + 2} starts there`); };
+        const stp = (id, dd) => { const p = P(id), cur = stayOf(p, dayOpt(myDay)); myTrip.stayOv[id] = Math.max(.25, Math.min(8, Math.round((cur + dd) * 4) / 4)); persist(); render({keepScroll: true, keepRoute: true}); };
+        sheet.querySelectorAll("[data-sm]").forEach(b => b.onclick = () => stp(b.dataset.sm, -.25));
+        sheet.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => stp(b.dataset.sp, .25));
         const mv = (i, j) => { const a = myTrip.days[myDay]; if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; persist(); render({keepScroll: true}); };
         sheet.querySelectorAll("[data-up]").forEach(b => b.onclick = () => mv(+b.dataset.up, +b.dataset.up - 1));
         sheet.querySelectorAll("[data-down]").forEach(b => b.onclick = () => mv(+b.dataset.down, +b.dataset.down + 1));
@@ -1622,7 +1736,9 @@ const VIEWS = {
     const o = {base: t.base, pace: t.pace, car: t.car};
     const ids = all.filter(id => o.car || P(id).nocar !== "Car only"), left = all.filter(id => !ids.includes(id));
     const rec = ids.length ? suggestDays(ids, o) : 1;
-    if (!t.days) t.days = Math.min(Math.max(myTrip.days.filter(d => d.length).length, 1) > 1 ? myTrip.days.filter(d => d.length).length : rec, Math.max(1, ids.length));
+    const filled = myTrip.days.filter(d => d.length).length;
+    if (!t.picked) t.days = Math.min(filled > 1 && t.days == null && !t.auto ? filled : rec, Math.max(1, ids.length));
+    t.auto = true;
     const D = Math.min(t.days, Math.max(1, ids.length));
     const res = autoPlan(ids, D, o), plans = res.map(d => dayPlan(d, o));
     t.res = res; if (t.pday == null || t.pday >= res.length) t.pday = 0;
@@ -1631,7 +1747,9 @@ const VIEWS = {
     const warn = [
       left.length ? `<p><b>Left out:</b> ${left.map(id => esc(shortName(P(id)))).join(", ")} ${left.length > 1 ? "need" : "needs"} a car. Choose Rental car to include ${left.length > 1 ? "them" : "it"}. ${left.length > 1 ? "They stay" : "It stays"} in Ideas.</p>` : "",
       late.length ? `<p><b>${late.map(k => `Day ${k + 1}`).join(", ")} ${late.length > 1 ? "run" : "runs"} late.</b> Try ${D < 7 && D < ids.length ? `${D + 1} days, ` : ""}a packed pace, or take a place out.</p>` : "",
-      rare.length ? `<p><b>Few trains:</b> ${rare.map(id => esc(shortName(P(id)))).join(", ")}. Trains come about every 1 to 2 hours, so check the times.</p>` : ""].join("");
+      rare.length ? `<p><b>Few trains:</b> ${rare.map(id => esc(shortName(P(id)))).join(", ")}. Trains come about every 1 to 2 hours, so check the times.</p>` : "",
+      (() => { const cl = ids.map(P).filter(p => /Closed/i.test(p.best || "")); return cl.length ? `<p><b>Check the days:</b> ${cl.map(p => `${esc(shortName(p))} (${esc((p.best.match(/Closed[^.;]*/i) || [""])[0])})`).join(", ")}.</p>` : ""; })(),
+      (() => { const dw = ids.map(P).filter(p => /dawn/i.test(p.best || "")); return dw.length ? `<p><b>Best at dawn:</b> ${dw.map(p => esc(shortName(p))).join(", ")}. Without a car, sleep nearby the night before or take a taxi.</p>` : ""; })()].join("");
     const nmax = Math.min(7, Math.max(1, ids.length));
     const cur = plans[t.pday];
     return {title: "Plan my route", snap: "half",
@@ -1639,7 +1757,7 @@ const VIEWS = {
         <div class="psec">Days</div>
         <div class="chips2">${Array.from({length: nmax}, (_, k) => `<button data-pdays="${k + 1}" aria-pressed="${D === k + 1}">${k + 1} day${k ? "s" : ""}${k + 1 === rec ? '<span class="rec">★</span>' : ""}</button>`).join("")}</div>
         <p class="psug">★ ${rec} day${rec > 1 ? "s" : ""} fit${rec > 1 ? "" : "s"} these places at a ${PACES[o.pace].label.toLowerCase()} pace</p>
-        <div class="psec">Start and end each day at</div>
+        <div class="psec">Start and end each day at</div><p class="psug" style="margin-top:-2px">Sleeping somewhere else some nights? Set 🛏 Tonight for each day in My trip after.</p>
         <div class="chips2">${STATIONS.map(st => `<button data-pbase="${st.id}" aria-pressed="${st.id === o.base}">${esc(st.name.replace(/ Stn$/, ""))}</button>`).join("")}</div>
         <div class="psec">Getting around</div>
         ${seg("pcar", [["0", "No car"], ["1", "Rental car"]], o.car ? "1" : "0")}
@@ -1648,20 +1766,21 @@ const VIEWS = {
         ${warn ? `<div class="pwarn">${warn}</div>` : ""}
         <div class="psec">Your route</div>
         ${res.length ? `<div class="days">${res.map((d, k) => `<button data-pday="${k}" aria-pressed="${k === t.pday}">Day ${k + 1} · ${d.length}</button>`).join("")}</div>
-        <div class="sum"><span>${clock(cur.start)} to ${clock(cur.end)}</span><span style="color:${cur.over ? "var(--must)" : "var(--muted)"}">${cur.over ? "Runs late" : `${dur(cur.budget - cur.len)} spare`}</span></div>
+        <div class="sum"><span>${clock(cur.start)} to ${clock(cur.end)}</span><span style="color:${cur.over ? "var(--must)" : "var(--muted)"}">${spareTxt(cur)}</span></div>
         <div class="meter ${cur.over ? "over" : ""}"><i style="width:${Math.min(100, cur.len / cur.budget * 100)}%"></i></div>
         ${timeline(cur)}` : '<div class="empty">Add at least one place you can reach.</div>'}`,
       foot: res.length ? `<button class="cta" id="useplan">Use this plan</button><p class="fnote">Times are estimates. You can still move things around.</p>` : "",
       bind(v){
         const re = () => render({keepScroll: true});
-        sheet.querySelectorAll("[data-pdays]").forEach(b => b.onclick = () => { v.days = +b.dataset.pdays; v.pday = 0; re(); });
+        sheet.querySelectorAll("[data-pdays]").forEach(b => b.onclick = () => { v.days = +b.dataset.pdays; v.picked = true; v.pday = 0; re(); });
         sheet.querySelectorAll("[data-pbase]").forEach(b => b.onclick = () => { v.base = b.dataset.pbase; re(); });
-        sheet.querySelectorAll("[data-pcar]").forEach(b => b.onclick = () => { v.car = b.dataset.pcar === "1"; v.days = null; re(); });
+        sheet.querySelectorAll("[data-pcar]").forEach(b => b.onclick = () => { v.car = b.dataset.pcar === "1"; v.picked = false; re(); });
         sheet.querySelectorAll("[data-ppace]").forEach(b => b.onclick = () => { v.pace = b.dataset.ppace; re(); });
         sheet.querySelectorAll("[data-pday]").forEach(b => b.onclick = () => { v.pday = +b.dataset.pday; render({keepScroll: true, fit: true}); });
         const u = $("#useplan"); if (u) u.onclick = () => {
           myTrip.days = v.res.map(d => [...d]); myTrip.ideas = left; myTrip.done = [];
           myTrip.opt = {base: v.base, pace: v.pace}; myTrip.car = v.car; myTrip.from = null; myDay = v.pday || 0;
+          myTrip.arrive = v.base; myTrip.stays = v.res.map(() => v.base); myTrip.starts = v.res.map(() => null);
           persist(); back(); updateTeaser(); toast(`Your ${v.res.length}-day route is ready`);
         };
       }};
