@@ -1560,9 +1560,9 @@ const VIEWS = {
     const addLabel = where >= 0 ? `✓ Day ${where + 1}` : idea ? "✓ In Ideas" : "Add to trip";
     const nd = myTrip ? myTrip.days.length : 1;
     const picker = `<div class="pick"><div class="ph"><span>${where >= 0 || idea ? "Move it to" : "Add it to"}</span><button id="pickx" aria-label="Close">✕</button></div><div class="opts">
-      <button class="idea ${idea ? "cur" : ""}" data-put="idea">${ic("Heart")} Ideas</button>
       ${Array.from({length: nd}, (_, k) => `<button class="${where === k ? "cur" : ""}" data-put="${k}">Day ${k + 1}</button>`).join("")}
       <button data-put="new">+ Day ${nd + 1}</button>
+      <button class="idea ${idea ? "cur" : ""}" data-put="idea">${ic("Heart")} Ideas · sort later</button>
       ${where >= 0 || idea ? `<button class="rm" data-put="out">Take out</button>` : ""}</div></div>`;
     return {
       title: shortName(p),
@@ -1679,7 +1679,7 @@ const VIEWS = {
     const o = dayOpt(myDay), plan = dayPlan(ids, o);
     const pc0 = PACES[o.pace] || PACES.normal, lastD = myDay === myTrip.days.length - 1;
     const stOpts = cur => STAYS().map(st => `<option value="${st.id}" ${st.id === cur ? "selected" : ""}>${esc(st.name.replace(/ Stn$/, ""))}</option>`).join("");
-    const tOpts = cur => [`<option value="" ${cur == null ? "selected" : ""}>${clock(pc0.start)} (usual)</option>`, ...Array.from({length: 21}, (_, k) => 4.5 + k * .5).map(h => `<option value="${h}" ${cur === h ? "selected" : ""}>${clock(h)}</option>`)].join("");
+    const tOpts = cur => [`<option value="" ${cur == null ? "selected" : ""}>${clock(pc0.start)}</option>`, ...Array.from({length: 21}, (_, k) => 4.5 + k * .5).map(h => `<option value="${h}" ${cur === h ? "selected" : ""}>${clock(h)}</option>`)].join("");
     const daybar = `<div class="daybar">
       <label><span>${myDay === 0 ? "Start from" : "From"}</span>${myDay === 0 ? `<select id="darr" aria-label="Where day 1 starts">${stOpts(myTrip.arrive)}</select>` : `<b>${esc(stayName(myTrip.stays[myDay - 1]))}</b>`}</label>
       <label><span>Start at</span><select id="dstart" aria-label="Start time">${tOpts(myTrip.starts[myDay])}</select></label>
@@ -1693,7 +1693,7 @@ const VIEWS = {
         ${daybar}
         ${plan && !edit ? `<button class="lvfeat" id="startlive" style="margin:6px 0 10px"><span class="k2">▶ Start trip guide</span><b>Day ${myDay + 1}: let the app guide you</b><span>What to do now, when to leave, the story of each place and what to buy</span></button>` : ""}
         ${total >= 2 && !edit ? `<button class="planbtn" id="plan"><span class="pi">${ic("Spark")}</span><span><b>${myTrip.opt ? "Re-plan my route" : "Plan my route for me"}</b><small>${myTrip.opt ? "Change the days, start station or pace" : "Sorts the order, splits the days and sets the times"}</small></span></button>` : ""}
-        ${plan ? `<div class="sum"><span>Day ${myDay + 1} · ${clock(plan.start)} to ${clock(plan.end)}</span><span style="color:${plan.over ? "var(--must)" : "var(--muted)"}">${spareTxt(plan)}</span></div><div class="meter ${plan.over ? "over" : ""}"><i style="width:${Math.min(100, plan.len / plan.budget * 100)}%"></i></div><p class="tmeta">${esc(baseOf(o.from).name)} → ${esc(baseOf(o.to).name)} · ${PACES[o.pace].label} pace · ${o.car ? "Rental car" : "No car"} · times are estimates${edit ? " · use −15 / +15 to set your own time at each stop" : ""}</p>${html}` : '<div class="empty">No stops on this day yet.</div>'}
+        ${plan ? `<div class="sum"><span>Day ${myDay + 1} · ${clock(plan.start)} to ${clock(plan.end)}</span><span style="color:${plan.over ? "var(--must)" : "var(--muted)"}">${spareTxt(plan)}</span></div><div class="meter ${plan.over ? "over" : ""}"><i style="width:${Math.min(100, plan.len / plan.budget * 100)}%"></i></div><p class="tmeta">${esc(baseOf(o.from).name)} → ${esc(baseOf(o.to).name)} · ${PACES[o.pace].label} pace · ${o.car ? "Rental car" : "No car"} · times are estimates${edit ? " · use −15 / +15 to set your own time at each stop" : ""}</p>${html}` : `<div class="empty">No stops on this day yet.${myTrip.ideas.length ? `<br>You have ${myTrip.ideas.length} in Ideas: tap <b>Plan my route for me</b> to sort them into days, or <b>+ Day ${myDay + 1}</b> next to one.` : ""}</div>`}
         <button class="ghost" id="addstops">${ic("Do")} Add stops from the map</button>
         <div class="ideas-h"><h3>Ideas${myTrip.ideas.length ? ` (${myTrip.ideas.length})` : ""}</h3><small>Saved, not in a day yet</small></div>
         ${myTrip.ideas.length ? myTrip.ideas.map(P).filter(Boolean).map(p => `<div class="idea-row"><span class="dd ${tierKey(p.tier)}"></span><button class="tx" data-place="${p.id}"><b>${esc(shortName(p))}</b><span>${carOnly(p) && tripNoCar() ? "Needs a car · " : ""}${esc(p.area)}</span></button><button class="put" data-put="${p.id}">+ Day ${myDay + 1}</button><button class="x" data-unidea="${p.id}" aria-label="Remove from ideas">✕</button></div>`).join("") : '<p class="hint" style="margin-top:0">Add places in any order: tap <b>Add to trip → Ideas</b> on any place. Then <b>Plan my route for me</b> puts them into days with times.</p>'}
