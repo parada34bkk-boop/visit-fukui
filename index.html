@@ -1361,7 +1361,7 @@ function mySteps(){
     let prevName = plan.rows[0].name;
     plan.rows.forEach((r, k) => {
       const day = d + 1;
-      if (r.k === "start") out.push({day, k: "stop", t: hh(r.t - .25), end: hh(r.t), title: `Start at ${r.name}`, note: "Your day starts here."});
+      if (r.k === "start") out.push({day, k: "stop", t: hh(r.t - .25), end: hh(r.t), title: `Start at ${r.name}`, note: "Your day starts here.", nolabel: true});
       else if (r.k === "leg"){
         const nxt = plan.rows.slice(k + 1).find(x => x.k === "stop" || x.k === "end"), to = nxt ? (nxt.k === "stop" ? shortName(nxt.p) : nxt.name) : "";
         const mode = r.mode === "walk" ? "walk" : r.mode === "drive" ? "taxi" : r.how && /bus/i.test(r.how) && !/train|railway/i.test(r.how) ? "bus" : "train";
@@ -1455,7 +1455,7 @@ function ltlHtml(){
   const d = lday(Math.max(live.t, LSTEPS[0].a)), cur = lnow();
   return `<div class="lvtl"><h3>Day ${d} · ${live.lang === "th" ? "ทั้งวัน" : "the whole day"}</h3>${LSTEPS.filter(st => st.day === d).map(st => {
     const cls = cur && cur.i === st.i ? "cur" : st.b <= live.t ? "past" : "";
-    const md = st.k === "move" ? (LMODE[st.mode] || LMODE.bus)[1] : st.k === "meal" ? "EAT" : st.k === "stop" ? "SEE" : "";
+    const md = st.k === "move" ? (LMODE[st.mode] || LMODE.bus)[1] : st.k === "meal" ? "EAT" : st.k === "stop" && !st.nolabel ? "SEE" : "";
     return `<button class="lvrow ${cls}" data-jump="${st.i}"><span class="tm">${st.t}</span><span class="ti">${esc(st.title)}</span><span class="md">${md}</span></button>`;
   }).join("")}</div>`;
 }
@@ -1707,7 +1707,7 @@ const VIEWS = {
         const ad = $("#addday"); if (ad) ad.onclick = () => { myTrip.days.push([]); normStays(); myDay = myTrip.days.length - 1; persist(); render(); };
         const da = $("#darr"); if (da) da.onchange = () => { myTrip.arrive = da.value; persist(); render({keepScroll: true}); };
         const ds = $("#dstart"); if (ds) ds.onchange = () => { myTrip.starts[myDay] = ds.value === "" ? null : +ds.value; persist(); render({keepScroll: true}); };
-        const dy = $("#dstay"); if (dy) dy.onchange = () => { myTrip.stays[myDay] = dy.value; persist(); render({keepScroll: true}); toast(lastD && myTrip.days.length > 1 ? `Going home from ${stayName(dy.value)}` : `Tonight: ${stayName(dy.value)}. Day ${myDay + 2} starts there`); };
+        const dy = $("#dstay"); if (dy) dy.onchange = () => { myTrip.stays[myDay] = dy.value; persist(); render({keepScroll: true}); toast(lastD && myTrip.days.length > 1 ? `Going home from ${stayName(dy.value)}` : lastD ? `Tonight: ${stayName(dy.value)}` : `Tonight: ${stayName(dy.value)}. Day ${myDay + 2} starts there`); };
         const stp = (id, dd) => { const p = P(id), cur = stayOf(p, dayOpt(myDay)); myTrip.stayOv[id] = Math.max(.25, Math.min(8, Math.round((cur + dd) * 4) / 4)); persist(); render({keepScroll: true, keepRoute: true}); };
         sheet.querySelectorAll("[data-sm]").forEach(b => b.onclick = () => stp(b.dataset.sm, -.25));
         sheet.querySelectorAll("[data-sp]").forEach(b => b.onclick = () => stp(b.dataset.sp, .25));
