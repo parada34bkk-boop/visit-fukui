@@ -534,6 +534,10 @@ nav.tabs svg{width:24px;height:24px}
 @keyframes lvp{0%{box-shadow:0 0 0 0 rgba(31,164,99,.6)}100%{box-shadow:0 0 0 8px rgba(31,164,99,0)}}
 @media (max-width:380px){.estay > span{display:none}.erow{padding-left:0}}
 .estay > span{white-space:nowrap}
+
+.tl-end.tstart{background:#EEF5F1;border-radius:12px;padding:9px 12px;margin:6px 0}
+.tl-end.tstart .tt{display:none}
+.nextday{display:block;width:100%;text-align:center;margin:8px 0 4px;padding:11px;border-radius:14px;background:var(--soft);font-weight:900;font-size:14px;color:var(--action)}
 </style>
 </head>
 <body class="zf">
@@ -1193,9 +1197,10 @@ function legOf(a, b, car){
   return h < r.h ? {...r, h, sk: true} : r;
 }
 /* where you can sleep: the stations, plus two places people stay that aren't at a station: the Awara hot spring town and the temple town at Eiheiji */
-const STAYS = () => [...STATIONS, ...[["l-awara", "awara", "Awara Onsen (hot spring town)"], ["l-eiheiji", "eiheiji", "Eiheiji temple town"]].filter(([, pid]) => P(pid)).map(([id, pid, name]) => ({id, name, lat: P(pid).lat, lon: P(pid).lon}))];
+const STAYS = () => [...STATIONS, ...[["l-awara", "awara", "Awara Onsen (hot spring town)"], ["l-eiheiji", "eiheiji", "Eiheiji temple town"], ["l-echizen", "eki_echizen", "Echizen Coast (crab inns)"]].filter(([, pid]) => P(pid)).map(([id, pid, name]) => ({id, name, lat: P(pid).lat, lon: P(pid).lon}))];
 const baseOf = id => STAYS().find(s => s.id === id) || STATIONS[0];
 const stayName = id => baseOf(id).name.replace(/ Stn$/, "");
+const stayAt = (id, w) => id.startsWith("s-") ? `near ${baseOf(id).name}` : `${w} ${baseOf(id).name}`;
 /* one night per day: stays[d] is where you sleep after day d (on the last day, where you head home from) */
 function normStays(){
   if (!myTrip) return;
@@ -1211,7 +1216,7 @@ function dayOpt(d){
   return {...o, from: d === 0 ? myTrip.arrive : myTrip.stays[d - 1], to: myTrip.stays[d], start: myTrip.starts[d], stayOv: myTrip.stayOv, last: d === myTrip.days.length - 1, multi: myTrip.days.length > 1};
 }
 /* nights of a ready-made trip, read from its stops: "Stay near Fukui Stn", "Stay in Ono", "stay the night" at Awara... */
-const STAY_WORD = {Fukui: "s-fukui", Takefu: "s-takefu", Ono: "s-ono", Obama: "s-obama", Awara: "s-awara", Tsuruga: "s-tsuruga", Katsuyama: "s-katsuyama", Mikuni: "s-mikuni"};
+const STAY_WORD = {Fukui: "s-fukui", Takefu: "s-takefu", Ono: "s-ono", Obama: "s-obama", Awara: "l-awara", Tsuruga: "s-tsuruga", Katsuyama: "s-katsuyama", Mikuni: "s-mikuni"};
 function nightsOf(t){
   const byName = n => (STATIONS.find(s => s.name === n) || STATIONS[0]).id;
   const days = [...new Set(t.stops.map(s => s.day))], start = byName(t.start);
@@ -1219,6 +1224,7 @@ function nightsOf(t){
     if (k === days.length - 1) return byName(t.end);
     const txt = t.stops.filter(s => s.day === d).map(s => `${s.stop} · ${s.tip}`).join(" | ");
     if (/Hakujukan/.test(txt)) return "l-eiheiji";
+    if (/Stay on the Echizen Coast/i.test(txt)) return "l-echizen";
     const m = txt.match(/Stay (?:near|in) (?:the )?([A-Z][a-z]+)/); if (m && STAY_WORD[m[1]]) return STAY_WORD[m[1]];
     if (/stay the night/i.test(txt)) { const last = t.stops.filter(s => s.day === d && s.place).pop(); if (last && last.place === "awara") return "l-awara"; }
     return start;
@@ -1702,7 +1708,9 @@ const VIEWS = {
   },
   trip(t){
     const tr = TRIPS[t.i], days = [...new Set(tr.stops.map(s => s.day))], stops = tr.stops.filter(s => s.day === t.day), n = tripNotes(tr);
-    let html = "";
+    const dk = days.indexOf(t.day), nights = nightsOf(tr), lastDay = dk === days.length - 1;
+    const from = dk === 0 ? `at ${tr.start}` : stayAt(nights.stays[dk - 1], "in");
+    let html = `<div class="tl-end tstart"><span class="tt"></span><span class="dot"></span>${dk === 0 ? "Start" : "Wake up"} ${esc(from)}</div>`;
     stops.forEach((s, k) => {
       if (k){ const chk = /\(check/i.test(s.how); html += `<div class="leg ${chk ? "chk" : ""}">${esc(stripCheck(s.how))}${chk ? " · not checked yet" : ""}</div>`; }
       const off = s.months && !s.months.includes(thisMonth);
@@ -1713,7 +1721,7 @@ const VIEWS = {
     return {title: tr.name, snap: "half",
       body: `<div class="pills"><span class="pill">${esc(tr.length)}</span><span class="pill ${isCar(tr) ? "" : "g"}">${isCar(tr) ? "Rental car" : "No car needed"}</span><span class="pill">${esc(tr.start)} → ${esc(tr.end)}</span>${n.now.map(x => `<span class="pill now">${MONTHS[thisMonth - 1]}: ${esc(x)}</span>`).join("")}</div>
         ${days.length > 1 ? `<div class="days sticky">${days.map(d => `<button data-day="${d}" aria-pressed="${d === t.day}">Day ${d}</button>`).join("")}</div>` : '<div style="height:10px"></div>'}
-        ${html}
+        ${html}<div class="tl-end tstart"><span class="tt"></span><span class="dot"></span>${lastDay ? `Going home from ${esc(tr.end)}` : `🛏 Tonight: ${esc(stayAt(nights.stays[dk], "in").replace(/^in /, ""))}`}</div>${lastDay ? "" : `<button class="nextday" data-day="${days[dk + 1]}">Day ${days[dk + 1]} starts ${esc(stayAt(nights.stays[dk], "in"))} →</button>`}
         <div class="hint">Times are a rough plan. Anything marked "not checked yet" needs checking before you go. Tap a stop to see it.</div>`,
       foot: mine ? `<button class="cta" id="usetrip">Open your trip</button>` : `<button class="cta" id="usetrip">Use this trip</button><p class="fnote">${beenHere.length ? `You've been to ${beenHere.map(p => esc(shortName(p))).join(", ")}: they'll be skipped` : "You can change the stops after"}</p>`,
       bind(v){
