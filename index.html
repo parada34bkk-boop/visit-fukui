@@ -235,6 +235,15 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .seemap{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;margin:2px 0 6px;border-radius:19px;background:var(--soft);color:var(--ink);font-weight:800;font-size:13.5px}
 .seemap svg{width:18px;height:18px;color:var(--action)}
 
+/* Discover: save places while you read */
+.colacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:6px}
+.colacts .dfmore{margin:0}
+.savebtn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;background:#fff;border:1.5px solid #4C7340;color:#3F6235;font-weight:900;font-size:13.5px}
+.savebtn svg{width:16px;height:16px}
+.savebtn.on{background:#4C7340;color:#fff}
+.saveall{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;margin:4px 0 10px;border-radius:20px;background:#4C7340;color:#fff;font-weight:900;font-size:14px}
+.saveall svg{width:17px;height:17px}
+
 /* trip card: 1 big + 2 small photos, all in the normal flow */
 .tcard .cover3{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:136px;border-radius:14px;overflow:hidden;margin:0 0 8px}
 .tcard .cover3.n1{grid-template-columns:1fr;grid-template-rows:1fr}
@@ -1067,7 +1076,11 @@ const origin = () => inFukui() ? me : FUKUI_STN;
 
 /* photos: from DISCOVER FUKUI (used with permission), tried in order until one loads */
 const PHOTO_CREDIT = "Photo: DISCOVER FUKUI";
-const photoSrcs = p => p && p.img ? [p.img] : p && p.dfimg ? [1, 2, 3, 4, 5, 6].map(n => `${p.dfimg}${n}_l.jpg`) : [];
+/* DISCOVER FUKUI photos: try each picture's large file, then its medium one (some spots only have one of them) */
+const photoSrcs = p => p && p.img ? [p.img] : p && p.dfimg ? [1, 2, 3, 4, 5, 6].flatMap(n => [`${p.dfimg}${n}_l.jpg`, `${p.dfimg}${n}_m.jpg`]) : [];
+/* a plain <img> that walks through those files when one is missing (for thumbnails and covers) */
+const imgChain = (p, small) => { if (!p) return ""; let s = photoSrcs(p); if (small && !p.img && p.dfimg) s = [1, 2, 3].map(n => `${p.dfimg}${n}_m.jpg`).concat(s); s = [...new Set(s)];
+  return s.length ? `<img src="${s[0]}" data-srcs="${s.join("|")}" data-i="0" alt="" referrerpolicy="no-referrer" onerror="nextSrc(this)">` : ""; };
 const thumb = p => `<span class="mth ${tierKey(p.tier)}">${ic(p.type)}${photoHtml(p)}</span>`;
 function photoHtml(p, small){
   let s = photoSrcs(p);
@@ -2485,13 +2498,17 @@ const VIEWS = {
     return {title: "Discover", snap: "full",
       body: `<article class="col">
         <span class="k">${esc(col.kick)} · ${col.mins} min read</span><h1>${esc(col.title)}</h1><p class="dek">${esc(col.dek)}</p>
+        ${col.ids.length > 1 ? `<button class="saveall" id="saveall">${ic("Heart")} Save all ${col.ids.length} places to Ideas</button>` : ""}
         ${col.ids.map((id, k) => { const p = P(id); if (!p) return ""; const st = story(id);
           return `<section class="cst"><button class="cph" data-place="${id}">${thumbOf(id)}<span class="n">${k + 1}</span></button>
             <h2><button class="linkbtn" data-place="${id}">${esc(shortName(p))}</button></h2><p class="meta2">${esc(p.area)} · ${esc(p.tier)} · ${esc(NOCAR[p.nocar][1])}</p>
-            <p>${esc(st ? st.hook : p.why)}</p>${p.df ? `<a class="dfmore" href="${esc(p.df)}" target="_blank" rel="noopener">More on DISCOVER FUKUI ↗</a>` : ""}</section>`; }).join("")}
+            <p>${esc(st ? st.hook : p.why)}</p><div class="colacts">${saveBtn(id)}${p.df ? `<a class="dfmore" href="${esc(p.df)}" target="_blank" rel="noopener">More on DISCOVER FUKUI ↗</a>` : ""}</div></section>`; }).join("")}
         ${col.ids.some(id => story(id)) ? `<p class="note">Stories come from the app's 30-second guides; their sources are listed in the trip guide.</p>` : ""}</article>`,
       foot: col.ti >= 0 ? `<button class="cta" id="coltrip">See it as a trip: ${esc(TRIPS[col.ti].name)}</button>` : "",
-      bind(){ const b = $("#coltrip"); if (b) b.onclick = () => { setTab("trips"); stacks.trips = [{v: "trips"}]; push({v: "trip", i: col.ti, day: 1}); }; }};
+      bind(){ const b = $("#coltrip"); if (b) b.onclick = () => { setTab("trips"); stacks.trips = [{v: "trips"}]; push({v: "trip", i: col.ti, day: 1}); };
+        bindSave();
+        const sa = $("#saveall"); if (sa) sa.onclick = () => { const add = col.ids.filter(id => P(id) && dayOf(id) < 0 && !isIdea(id)); add.forEach(id => placeIn(id, "idea")); updateBadge(); render({keepScroll: true}); toast(add.length ? `Saved ${add.length} to Ideas` : "They're all in your trip already", add.length ? "Undo" : undefined, add.length ? () => { add.forEach(id => placeIn(id, null)); updateBadge(); render({keepScroll: true}); } : undefined); };
+      }};
   },
   now(){
     const now = EVENTS.filter(isNow).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
@@ -2631,7 +2648,7 @@ $("#keybtn").onclick = () => showKey($("#keycard").hidden);
 
 
 /* ---------- Trips hub: your own trip first, then the ready-made ones ---------- */
-const thumbOf = id => { const p = P(id), src = p ? photoSrcs(p)[0] : null; return src ? `<img src="${src}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')">` : ""; };
+const thumbOf = id => imgChain(P(id), true);
 function myTripCard(pr, nx){
   const ids = myTrip ? myTrip.days.flat() : [], ideas = myTrip ? (myTrip.ideas || []).length : 0;
   if (!ids.length && !ideas) return `<div class="mtc empty"><span class="mtdino">${$("#brandbtn .bdino") ? $("#brandbtn .bdino").innerHTML.replace(/bdb/g, "mtb").replace(/bdc/g, "mtc") : ""}</span><div><b>No trip yet</b><p>Pick a ready-made trip below, or tap <b>Add to trip</b> on places you like on the map.</p><button class="ghost sm" id="mtmap">Go to the map</button></div></div>`;
@@ -2653,9 +2670,19 @@ function columnOf(c){
   return {...c, ti, tr, ids, title: c.title || (tr && tr.name), dek: c.dek || (tr && `${tr.blurb}. ${tr.length}, ${isCar(tr) ? "by car" : "no car needed"}.`), mins: Math.max(1, Math.round(ids.length * .6))};
 }
 const colCover = col => { const id = col.ids.find(i => P(i) && photoSrcs(P(i)).length); return id ? photoSrcs(P(id))[0] : null; };
+/* save a place to Ideas from anywhere you read about it; shows where it already is in your trip */
+const saveBtn = id => { const d = dayOf(id);
+  if (d >= 0) return `<button class="savebtn on" data-open="${id}">✓ In your trip · Day ${d + 1}</button>`;
+  return isIdea(id) ? `<button class="savebtn on" data-save="${id}">${ic("Heart")} Saved in Ideas</button>` : `<button class="savebtn" data-save="${id}">${ic("Heart")} Save to Ideas</button>`; };
+function bindSave(){
+  document.querySelectorAll("[data-save]").forEach(b => b.onclick = () => { const id = b.dataset.save, was = isIdea(id);
+    placeIn(id, was ? null : "idea"); updateBadge(); render({keepScroll: true});
+    toast(was ? "Removed from Ideas" : `Saved to Ideas: ${shortName(P(id))}`, was ? undefined : "See Ideas", was ? undefined : () => openMyTrip()); });
+  document.querySelectorAll("[data-open]").forEach(b => b.onclick = () => { myDay = dayOf(b.dataset.open); openMyTrip(); });
+}
 function colCard(col, big){
-  const src = colCover(col);
-  return `<button class="ccard ${big ? "big" : ""}" data-col="${esc(col.id)}">${src ? `<span class="cimg"><img src="${src}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')"></span>` : `<span class="cimg noimg"></span>`}
+  const cp = P(col.ids.find(i => P(i) && photoSrcs(P(i)).length));
+  return `<button class="ccard ${big ? "big" : ""}" data-col="${esc(col.id)}">${cp ? `<span class="cimg">${imgChain(cp, !big)}</span>` : `<span class="cimg noimg"></span>`}
     <span class="ctx"><span class="k">${esc(col.kick)} · ${col.mins} min read</span><b>${esc(col.title)}</b><span>${esc(col.dek)}</span></span></button>`;
 }
 /* ---------- trip guide bar above the tabs ---------- */
