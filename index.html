@@ -60,7 +60,12 @@ body.sp-on .brand{opacity:0;transform:translateY(-10px) scale(.85)}
 @keyframes bdBlink{0%,93%,100%{transform:none}95%{transform:scaleY(.1)}}
 @media (prefers-reduced-motion:reduce){.beye,.brand.hi .bdino svg{animation:none}}
 
-.bdino{display:block;width:38px}
+.bdino{display:block;width:38px;position:relative}
+.brand.hint .bdino{animation:bdWiggle 2.6s ease-in-out infinite;transform-origin:60% 80%}
+@keyframes bdWiggle{0%,62%,100%{transform:rotate(0)}68%{transform:rotate(-12deg)}74%{transform:rotate(9deg)}80%{transform:rotate(-6deg)}86%{transform:rotate(0)}}
+.brand.hint::after{content:"";position:absolute;right:-1px;top:-1px;width:13px;height:13px;border-radius:50%;background:#E4582E;box-shadow:0 0 0 2px var(--card);animation:bdDot 1.8s ease-out infinite}
+@keyframes bdDot{0%{box-shadow:0 0 0 2px var(--card),0 0 0 2px rgba(228,88,46,.6)}100%{box-shadow:0 0 0 2px var(--card),0 0 0 12px rgba(228,88,46,0)}}
+@media (prefers-reduced-motion:reduce){.brand.hint .bdino,.brand.hint::after{animation:none}}
 .bdino svg{display:block;width:100%;height:auto}
 .brand .bq{position:absolute;left:34px;bottom:5px;width:19px;height:19px;border-radius:50%;background:var(--action);color:#fff;font:900 12px/19px var(--font);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--card)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 6px}
@@ -2090,17 +2095,63 @@ function showKey(on){ $("#keycard").hidden = !on; $("#keybtn").setAttribute("ari
 $("#keybtn").onclick = () => showKey($("#keycard").hidden);
 
 /* ---------- how-to tour (top-right dinosaur) ---------- */
-const TOUR = [
-  {t: "Tap a pin", p: "See what a place is, how long to stay, and how to get there without a car.", el: () => { const p = pins.dino || pins[Object.keys(pins)[0]]; return p && p.el.querySelector(".c"); }, pad: 10},
-  {t: "Filter the map", p: "Show only food, things to do, or events happening now.", el: () => $("#chips"), pad: 4},
-  {t: "Ready-made trips", p: "Pick how many days and car or no car. Each day shows where it starts and where you sleep.", el: () => $('.tabs [data-tab="trips"]'), pad: 2},
-  {t: "My trip", p: "Save places, put them into days. The app keeps the order, the times and the buses.", el: () => $('.tabs [data-tab="mytrip"]'), pad: 2},
-  {t: "I'm here if you need me", p: "Tap me any time to see this again or open the map key.", el: () => $("#brandbtn"), pad: 4, last: true}
-];
+const byText = (sel, t) => [...document.querySelectorAll(sel)].find(e => e.textContent.trim().startsWith(t));
+const TOURS = {
+  explore: [
+    {t: "Tap a pin", p: "See what a place is, how long to stay, and how to get there without a car.", el: () => { const p = pins.dino || pins[Object.keys(pins)[0]]; return p && p.el.querySelector(".c"); }, pad: 10},
+    {t: "Filter the map", p: "Show only food, things to do, or events happening now.", el: () => $("#chips"), pad: 4},
+    {t: "Ready-made trips", p: "Pick how many days and car or no car. Each day shows where it starts and where you sleep.", el: () => $('.tabs [data-tab="trips"]'), pad: 2},
+    {t: "My trip", p: "Save places, put them into days. The app keeps the order, the times and the buses.", el: () => $('.tabs [data-tab="mytrip"]'), pad: 2},
+    {t: "Look for my orange dot", p: "When a screen is new to you, I show an orange dot. Tap me for a quick tip about that screen.", el: () => $("#brandbtn"), pad: 4, last: true}
+  ],
+  trips: [
+    {t: "Try the live guide", p: "A sample trip with a fast clock, so you can see what the guide does on the day.", el: () => $("#livedemo"), pad: 4},
+    {t: "How long are you staying?", p: "Pick 1, 2 or 3+ days.", el: () => $("#sheet .seg"), pad: 4},
+    {t: "Car or no car", p: "Without a car, trips only use trains and buses that really run.", el: () => $$("#sheet .seg")[1], pad: 4},
+    {t: "Open a trip", p: "See every stop and how long to stay, then add the whole trip to My trip.", el: () => $("#sheet .tcard"), pad: 4, last: true}
+  ],
+  mytrip: [
+    {t: "Your days", p: "Each tab is one day. The number shows how many stops it has.", el: () => $("#sheet .days"), pad: 4},
+    {t: "Start, time and tonight", p: "Where the day starts, what time, and where you sleep. The next day starts from there.", el: () => $("#sheet .daybar"), pad: 4},
+    {t: "On the day", p: "Start the trip guide: what to do now, when to leave, and which bus to take.", el: () => $("#startlive"), pad: 4},
+    {t: "Change your plan", p: "Edit shows each stop with its photo, so you can move or remove it without remembering names.", el: () => $("#edit"), pad: 4, last: true}
+  ],
+  now: [
+    {t: "What's on now", p: "The best thing happening in Fukui this month.", el: () => $("#sheet .hero"), pad: 4},
+    {t: "Coming up", p: "Seasons and events by month. Tap one to see where it is.", el: () => $("#sheet .ecard"), pad: 4, last: true}
+  ],
+  place: [
+    {t: "Add it to a day", p: "Put this place into My trip. You can move it to another day later.", el: () => $("#add"), pad: 4},
+    {t: "How to get there", p: "Trains and buses from where you are, with the times.", el: () => byText("#sheet button", "Directions"), pad: 4, last: true}
+  ]
+};
+const $$ = typeof window.$$ === "function" ? window.$$ : sel => [...document.querySelectorAll(sel)];
+function helpKey(){
+  const v = topView && topView(); const n = v && v.v;
+  if (n === "place") return "place";
+  if (tab === "trips" && (!n || n === "trips")) return "trips";
+  if (tab === "mytrip" && $("#startlive")) return "mytrip";
+  if (tab === "now") return "now";
+  if (tab === "explore" && (!n || n === "list")) return "explore";
+  return null;
+}
+const helpSeen = k => { try { return !!localStorage.getItem("lf-help-" + k); } catch (e) { return true; } };
+function updateHint(){
+  const k = helpKey(), b = $("#brandbtn"); if (!b) return;
+  const on = !!(k && !helpSeen(k) && !(k === "explore" && localStorage.getItem("lf-tour")));
+  b.classList.toggle("hint", on); b.dataset.help = k || "explore";
+}
+let TOUR = TOURS.explore, tourKey = "explore";
 let tourAt = -1;
 function tourShow(i){
   tourAt = i; const st = TOUR[i], box = $("#tour"), el = st.el();
   if (!el){ return i < TOUR.length - 1 ? tourShow(i + 1) : tourEnd(); }
+  const rr = el.getBoundingClientRect();
+  if (rr.bottom > innerHeight - 90 || rr.top < 60){ el.scrollIntoView({block: "center", behavior: "smooth"}); return setTimeout(() => tourPlace(i, el), 380); }
+  tourPlace(i, el);
+}
+function tourPlace(i, el){
+  if (tourAt !== i) return; const st = TOUR[i], box = $("#tour");
   const r = el.getBoundingClientRect(), p = st.pad, ring = box.querySelector(".tr-ring"), tap = box.querySelector(".tr-tap");
   Object.assign(ring.style, {left: r.left - p + "px", top: r.top - p + "px", width: r.width + 2 * p + "px", height: r.height + 2 * p + "px", borderRadius: Math.min(30, (r.height + 2 * p) / 2) + "px"});
   Object.assign(tap.style, {left: r.left + r.width / 2 + "px", top: r.top + r.height / 2 + "px"});
@@ -2108,22 +2159,27 @@ function tourShow(i){
   const txt = box.querySelector(".tr-txt"); txt.classList.remove("in"); void txt.offsetWidth; txt.classList.add("in");
   $("#trT").textContent = st.t; $("#trP").textContent = st.p;
   $("#trD").innerHTML = TOUR.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
-  $("#trSkip").textContent = st.last ? "Map key" : "Skip";
-  $("#trSkip").className = st.last ? "tr-alt" : "tr-skip";
+  const mk = st.last && tourKey === "explore";
+  $("#trSkip").textContent = mk ? "Map key" : "Skip";
+  $("#trSkip").className = mk ? "tr-alt" : "tr-skip";
   $("#trNext").textContent = st.last ? "Got it" : "Next";
 }
-function tourStart(){
+function tourStart(k){
   if (!$("#keycard").hidden) showKey(false);
-  if (typeof setSnap === "function" && !wide()) try { setSnap("closed"); } catch (e) {}
+  tourKey = k || helpKey() || "explore"; TOUR = TOURS[tourKey] || TOURS.explore;
+  if (tourKey === "explore" && typeof setSnap === "function" && !wide()) try { setSnap("closed"); } catch (e) {}
   const box = $("#tour"); box.hidden = false; box.classList.add("go"); tourShow(0);
 }
-function tourEnd(key){ const box = $("#tour"); box.hidden = true; box.classList.remove("go"); tourAt = -1; try { localStorage.setItem("lf-tour", "1"); localStorage.setItem("vf-keyseen", "1"); } catch (e) {} if (key) showKey(true); }
+function tourEnd(key){ const box = $("#tour"); box.hidden = true; box.classList.remove("go"); tourAt = -1; try { localStorage.setItem("lf-help-" + tourKey, "1"); if (tourKey === "explore"){ localStorage.setItem("lf-tour", "1"); localStorage.setItem("vf-keyseen", "1"); } } catch (e) {} updateHint(); if (key) showKey(true); }
 $("#trNext").onclick = e => { e.stopPropagation(); tourAt < TOUR.length - 1 ? tourShow(tourAt + 1) : tourEnd(); };
-$("#trSkip").onclick = e => { e.stopPropagation(); tourEnd(TOUR[tourAt] && TOUR[tourAt].last); };
+$("#trSkip").onclick = e => { e.stopPropagation(); tourEnd(TOUR[tourAt] && TOUR[tourAt].last && tourKey === "explore"); };
 $("#tour").onclick = e => { if (!e.target.closest(".tr-card")) $("#trNext").click(); };
 addEventListener("resize", () => { if (tourAt >= 0) tourShow(tourAt); });
 addEventListener("keydown", e => { if (e.key === "Escape" && tourAt >= 0) tourEnd(); });
 $("#brandbtn").onclick = () => tourStart();
+/* keep the orange "tip here" dot in step with the screen you are on */
+{ const r0 = render, t0 = setTab; render = function(){ const x = r0.apply(this, arguments); setTimeout(updateHint, 0); return x; }; setTab = function(){ const x = t0.apply(this, arguments); setTimeout(updateHint, 0); return x; }; }
+addEventListener("splashdone", () => setTimeout(updateHint, 400));
 $("#kreplay").onclick = () => { try { localStorage.removeItem("lf-splash"); } catch (e) {} location.reload(); };
 $("#keyx").onclick = () => showKey(false);
 try { if (!localStorage.getItem("lf-tour") && !localStorage.getItem("vf-keyseen")) addEventListener("splashdone", () => setTimeout(tourStart, 1200), {once: true}); } catch (e) {}
