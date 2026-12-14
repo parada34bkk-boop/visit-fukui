@@ -287,7 +287,8 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 /* small place card: a row of photos under the name */
 .pcredit{margin:-2px 0 8px;font-size:11.5px;font-weight:700;color:var(--muted)}
 .shead.hasstrip{flex-wrap:wrap;row-gap:10px}
-.shead .hstrip{flex:0 0 100%;display:flex;gap:6px;overflow:hidden;height:104px;margin:0 -14px 0 0;cursor:pointer}
+.shead .hstrip{flex:0 0 100%;display:flex;gap:6px;overflow:hidden;height:104px;margin:0 -14px 0 0;cursor:pointer;transition:height .32s cubic-bezier(.2,.9,.3,1)}
+.sheet.full .shead .hstrip{height:168px}
 .shead .hstrip .hs{flex:0 0 46%;height:100%;border-radius:14px;overflow:hidden;display:block}
 .shead .hstrip[data-n="1"]{margin-right:0}.shead .hstrip[data-n="1"] .hs{flex-basis:100%}
 .shead .hstrip[data-n="2"]{margin-right:0}.shead .hstrip[data-n="2"] .hs{flex:1 1 0}
@@ -1679,6 +1680,38 @@ function onUp(e){
   setSnap(target);
 }
 ["grabber", "shead"].forEach(id => $("#" + id).addEventListener("pointerdown", onDown));
+/* like Google Maps: pull the card up from its content, and pull it down again when the content is at the top.
+   One gesture flows from moving the sheet into scrolling the content and back */
+{
+  const sb = $("#sbody"); let td = null;
+  const pick = (h, v) => v > .45 ? (snap === "peek" || h < snapPx("half") ? "half" : "full") : v < -.45 ? (h > snapPx("half") + 20 ? "half" : "peek")
+    : ["peek", "half", "full"].reduce((a, b) => Math.abs(snapPx(b) - h) < Math.abs(snapPx(a) - h) ? b : a);
+  sb.addEventListener("touchstart", e => { if (wide() || e.touches.length > 1) return; const y = e.touches[0].clientY; td = {y0: y, ly: y, lt: performance.now(), v: 0, mode: null}; }, {passive: true});
+  sb.addEventListener("touchmove", e => {
+    if (!td) return;
+    const y = e.touches[0].clientY, dy = td.y0 - y;            // + = finger moving up
+    if (td.mode === null){
+      if (Math.abs(dy) < 6) return;
+      td.mode = (snap !== "full" && dy > 0) || (sb.scrollTop <= 0 && dy < 0) ? "sheet" : "scroll";
+      if (td.mode === "sheet"){ td.y0 = y; td.h = sheet.offsetHeight; td.st = sb.scrollTop; sheet.classList.add("dragging"); }
+    }
+    if (td.mode !== "sheet") return;
+    e.preventDefault();
+    const now = performance.now(); td.v = (td.ly - y) / Math.max(1, now - td.lt); td.ly = y; td.lt = now;
+    const max = snapPx("full"), min = snapPx("peek");
+    let h = td.h + (td.y0 - y);
+    if (h > max){ sb.scrollTop = td.st + (h - max); h = max; }    // sheet is full: the rest of the pull scrolls the content
+    sheet.style.height = Math.max(min, h) + "px";
+  }, {passive: false});
+  const end = () => {
+    if (!td) return; const d = td; td = null;
+    if (d.mode !== "sheet") return;
+    sheet.classList.remove("dragging");
+    const h = sheet.offsetHeight, target = h >= snapPx("full") - 2 && d.v >= 0 ? "full" : pick(h, d.v);
+    setSnap(target);
+  };
+  sb.addEventListener("touchend", end); sb.addEventListener("touchcancel", end);
+}
 addEventListener("pointermove", onMove);
 addEventListener("pointerup", onUp);
 addEventListener("pointercancel", onUp);
