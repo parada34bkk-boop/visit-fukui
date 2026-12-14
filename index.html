@@ -20,6 +20,17 @@
 <script src="fukui-shape.js?v=dc92ed9"></script>
 <script src="live.js?v=dc92ed9"></script>
 <style>
+.ask{position:fixed;inset:0;z-index:200;display:flex;align-items:flex-end;justify-content:center;background:rgba(38,54,31,.38);padding:16px 16px calc(16px + var(--safe-b));animation:askin .18s ease-out}
+.ask[hidden]{display:none}
+.ask .askc{width:100%;max-width:420px;background:var(--card);border-radius:22px;padding:18px 18px 14px;box-shadow:0 12px 40px rgba(38,54,31,.28);display:grid;gap:8px}
+.ask b{font:800 17px/1.25 Nunito,sans-serif;color:var(--ink)}
+.ask p{margin:0;font-size:14px;line-height:1.45;color:var(--muted)}
+.ask .askb{display:flex;gap:8px;margin-top:6px}
+.ask .askb button{flex:1;height:46px;border-radius:14px;border:0;font:800 15px Nunito,sans-serif}
+.ask .askno{background:var(--chip,#EEE8D8);color:var(--ink)}
+.ask .askok{background:var(--action,#4C7340);color:#fff}
+.ask .askok.del{background:#C9461F}
+@keyframes askin{from{opacity:0}to{opacity:1}}
 :root{
   --k-see:#4C7340; --k-see-bg:#EEF1E6; --k-mv:#2E6FA8; --k-mv-bg:#E6EEF6; --k-eat:#C9461F; --k-eat-bg:#FBEBE4; --k-bed:#6B4FA0; --k-bed-bg:#EEEAF5;
   /* layout: full-bleed map; search + filters on top; one sheet slides over the map; 4-tab bar at the bottom */
@@ -2163,10 +2174,13 @@ const VIEWS = {
         const mm = $("#mtmap"); if (mm) mm.onclick = () => setTab("explore");
         const ld = $("#livedemo"); if (ld) ld.onclick = () => startLive("demo");
         $("#scratch").onclick = () => {
-          if (hasStops() && !confirm("Start a new trip? Your current days will be cleared. Your ideas stay.")) return;
-          const ideas = myTrip ? myTrip.ideas || [] : [];
-          myTrip = {name: "My Fukui trip", from: null, done: [], days: Array.from({length: +tf.days}, () => []), ideas};
-          myDay = 0; persist(); openMyTrip();
+          const go = () => {
+            const ideas = myTrip ? myTrip.ideas || [] : [];
+            myTrip = {name: "My Fukui trip", from: null, done: [], days: Array.from({length: +tf.days}, () => []), ideas};
+            myDay = 0; persist(); openMyTrip();
+          };
+          if (hasStops()) return askCard("Start a new trip?", "Your current days will be cleared. Your saved ideas stay.", "Start new", go);
+          go();
         };
       }};
   },
@@ -2192,10 +2206,13 @@ const VIEWS = {
         sheet.querySelectorAll("[data-day]").forEach(b => b.onclick = () => { v.day = +b.dataset.day; render(); });
         $("#usetrip").onclick = () => {
           if (mine){ openMyTrip(); return; }
-          if (hasStops() && !confirm(`Use "${tr.name}"? Your current days will be replaced. Your ideas stay.`)) return;
-          const sk = newTripFrom(v.i);
-          if (tab === "trips") stacks.trips = [{v: "trips"}];
-          openMyTrip(); toast(sk.length ? `Skipped ${sk.map(id => shortName(P(id))).join(", ")}: you've been` : "This is your trip now", sk.length ? "Put back" : undefined, sk.length ? () => { const t2 = TRIPS[myTrip.from]; const days = [...new Set(t2.stops.map(s => s.day))]; myTrip.days = days.map(d => [...new Set(t2.stops.filter(s => s.day === d && s.place).map(s => s.place))]); myTrip.skipped = []; persist(); render(); } : undefined);
+          const go = () => {
+            const sk = newTripFrom(v.i);
+            if (tab === "trips") stacks.trips = [{v: "trips"}];
+            openMyTrip(); toast(sk.length ? `Skipped ${sk.map(id => shortName(P(id))).join(", ")}: you've been` : "This is your trip now", sk.length ? "Put back" : undefined, sk.length ? () => { const t2 = TRIPS[myTrip.from]; const days = [...new Set(t2.stops.map(s => s.day))]; myTrip.days = days.map(d => [...new Set(t2.stops.filter(s => s.day === d && s.place).map(s => s.place))]); myTrip.skipped = []; persist(); render(); } : undefined);
+          };
+          if (hasStops()) return askCard(`Use "${tr.name}"?`, `It replaces the days of your current trip "${myTrip.name}". Your saved ideas stay.`, "Use this trip", go);
+          go();
         };
       }};
   },
@@ -2257,7 +2274,7 @@ const VIEWS = {
         sheet.querySelectorAll("[data-put]").forEach(b => b.onclick = () => { const id = b.dataset.put; placeIn(id, myDay); render({keepScroll: true}); toast(`Moved to Day ${myDay + 1}`); });
         sheet.querySelectorAll("[data-unidea]").forEach(b => b.onclick = () => { const id = b.dataset.unidea; placeIn(id, null); render({keepScroll: true}); toast("Removed from ideas", "Undo", () => { placeIn(id, "idea"); render({keepScroll: true}); }); });
         const og = $("#orig"); if (og) og.onclick = () => push({v: "trip", i: myTrip.from, day: Math.min(myDay + 1, [...new Set(TRIPS[myTrip.from].stops.map(s => s.day))].length)});
-        const cl = $("#clear"); if (cl) cl.onclick = () => { if (!confirm("Delete this trip and its ideas?")) return; myTrip = null; persist(); stacks.trips = [{v: "trips"}]; render(); updateTeaser(); toast("Trip deleted"); };
+        const cl = $("#clear"); if (cl) cl.onclick = () => { askCard("Delete this trip?", "Its days and saved ideas will be removed from this phone.", "Delete", () => { myTrip = null; persist(); stacks.trips = [{v: "trips"}]; render(); updateTeaser(); toast("Trip deleted"); }, true); };
       }};
   },
   plan(t){
@@ -2326,9 +2343,10 @@ const VIEWS = {
       foot: `<button class="cta" id="takeit">Use this trip</button><p class="fnote">${myTrip && hasStops() ? "It replaces your current trip" : "You can change it after"}</p>`,
       bind(){
         $("#takeit").onclick = () => {
-          if (myTrip && hasStops() && !confirm("Replace your current trip with this one?")) return;
-          myTrip = {name: d.name, from: null, done: [], days: d.days, ideas: d.ideas}; myDay = 0; persist();
-          openMyTrip(); updateTeaser(); toast("This is your trip now");
+          const go = () => { myTrip = {name: d.name, from: null, done: [], days: d.days, ideas: d.ideas}; myDay = 0; persist();
+            openMyTrip(); updateTeaser(); toast("This is your trip now"); };
+          if (myTrip && hasStops()) return askCard("Use this trip?", `It replaces your current trip "${myTrip.name}".`, "Use this trip", go);
+          go();
         };
       }};
   },
@@ -2450,6 +2468,17 @@ function centerMe(){
 }
 
 let tt;
+/* asking before replacing or deleting: a card inside the app (the browser's own pop-up can be blocked in some apps) */
+function askCard(title, text, okLabel, onOk, danger){
+  let box = $("#ask");
+  if (!box){ box = document.createElement("div"); box.id = "ask"; box.className = "ask"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); document.body.appendChild(box); }
+  box.innerHTML = `<div class="askc"><b>${esc(title)}</b><p>${esc(text)}</p><div class="askb"><button class="askno" id="askno">Cancel</button><button class="askok ${danger ? "del" : ""}" id="askok">${esc(okLabel)}</button></div></div>`;
+  box.hidden = false;
+  const close = () => { box.hidden = true; };
+  $("#askno").onclick = close; box.onclick = e => { if (e.target === box) close(); };
+  $("#askok").onclick = () => { close(); onOk(); };
+  setTimeout(() => $("#askok") && $("#askok").focus(), 50);
+}
 function toast(text, action, fn){
   const el = $("#toast");
   el.innerHTML = `<span>${esc(text)}</span>${action ? `<button id="tact">${esc(action)}</button>` : ""}`;
