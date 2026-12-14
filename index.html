@@ -269,6 +269,14 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .lvbtns .lvprev{display:none}
 #lv.realmode .lvbtns .lvprev{display:inline-flex;align-items:center;gap:6px;width:auto!important;padding:0 14px!important;border-radius:22px!important;font-weight:900;font-size:13.5px;white-space:nowrap}
 .lvprev svg{width:15px;height:15px}
+/* Live guide on your own trip, preview: same pill buttons with words, one row under the clock */
+.lvbtns .lbl{display:none}
+#lv.prevmode #lvreset{display:none}
+#lv.prevmode .lvbtns{width:100%;margin-left:0;gap:6px}
+#lv.prevmode .lvbtns button{width:auto!important;height:40px!important;padding:0 13px!important;gap:6px;border-radius:22px!important;font-size:13.5px;font-weight:900;white-space:nowrap}
+#lv.prevmode .lvbtns button svg.i{width:16px;height:16px}
+#lv.prevmode .lvbtns .lbl{display:inline}
+#lv.prevmode #lvlang{order:0}#lv.prevmode #lvplay{order:1}#lv.prevmode #lvskip{order:2}#lv.prevmode #lvreal{order:3;margin-left:auto}
 
 /* ⋯ menu */
 .hb.more{font-size:22px;font-weight:900;line-height:1;letter-spacing:1px}
@@ -2209,7 +2217,7 @@ function liveTick(full){
         $("#lvcard").innerHTML = h.slice(0, cut) + "</div></div>" + lthen(cur, nx) + `<div class="lvcard lvdet ${tcls}"><div class="lvin">` + h.slice(cut + 10); } }
     $("#lvtl").innerHTML = ltlHtml();
     box.querySelectorAll("[data-place]").forEach(b => b.onclick = () => { stopLive(); openPlace(b.dataset.place); });
-    box.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { if (live.real){ stopLive(); live.real = false; const n = $(".lvdemo"); if (n) n.textContent = live.lang === "th" ? "โหมดดูตัวอย่าง · กด 🕒 เพื่อกลับมาใช้เวลาจริง" : "Preview · press 🕒 to go back to real time"; lvMode(); } live.t = LSTEPS[+b.dataset.jump].a; liveTick(true); });
+    box.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { if (live.real){ stopLive(); live.real = false; const n = $(".lvdemo"); if (n) n.textContent = live.lang === "th" ? "โหมดดูตัวอย่าง · กด Back to now เพื่อกลับมาใช้เวลาจริง" : "Preview · tap Back to now for real time"; lvMode(); } live.t = LSTEPS[+b.dataset.jump].a; liveTick(true); });
     const dn = $("#lvdone"); if (dn) dn.onclick = () => lmove("done");
     const mo = $("#lvmore"); if (mo) mo.onclick = () => lmove("more");
     const say = $("#lvsay");
@@ -2235,7 +2243,7 @@ function liveTick(full){
     left.textContent = cur.k === "move" ? (live.lang === "th" ? `ถึงใน ${lmin(w)}` : `Arriving in ${lmin(w)}`) : cur.k === "sleep" || cur.k === "end" ? "" : (live.lang === "th" ? `${L("leave")} ${cur.end} · ${L("left")} ${lmin(w)}` : `${L("leave")} ${cur.end} · ${lmin(w)} ${L("left")}`);
   }
   const wt = $("#lvwait"); if (wt && nx) wt.textContent = `${L("inm")} ${lmin(nx.a - live.t)}`;
-  const pl = $("#lvplay"); if (pl){ const w = live.run ? "Pause" : "Play"; if (pl.dataset.ic !== w){ pl.innerHTML = ic(w); pl.dataset.ic = w; } pl.classList.toggle("on", live.run); }
+  const pl = $("#lvplay"); if (pl){ const w = live.run ? "Pause" : "Play"; if (pl.dataset.ic !== w){ pl.innerHTML = ic(w) + (live.src === "mine" ? `<span class="lbl">${w}</span>` : ""); pl.dataset.ic = w; } pl.classList.toggle("on", live.run); }
   if (!nx && !cur && live.run){ stopLive(); liveTick(); }
 }
 /* the plan follows you: finishing early or staying longer moves the rest of today */
@@ -2262,19 +2270,19 @@ function lvMode(){
   const th = live.lang === "th";
   const m = live.src === "demo" ? ["demo", th ? "เดโม · ทริปตัวอย่าง ไม่ใช่ทริปของคุณ · เวลาจำลอง" : "DEMO · Sample trip, not yours · simulated time"]
     : live.real ? ["real", th ? "สด · ทริปของคุณ · เวลาจริงตอนนี้" : "LIVE · Your trip · real time now"]
-    : ["prev", th ? "ดูตัวอย่าง · ทริปของคุณ · กด 🕒 กลับเวลาจริง" : "PREVIEW · Your trip · tap 🕒 for real time"];
+    : ["prev", th ? "ดูตัวอย่าง · ทริปของคุณ · ไม่ใช่เวลาจริง" : "PREVIEW · Your trip · not real time"];
   const el = $(".lvmode"); if (el){ el.className = "lvmode " + m[0]; el.innerHTML = `<i></i>${esc(m[1])}`; }
-  const lv = $("#lv"); if (lv) lv.classList.toggle("realmode", m[0] === "real");   // your trip, real time: no play / skip / reset
+  const lv = $("#lv"); if (lv){ lv.classList.toggle("realmode", m[0] === "real"); lv.classList.toggle("prevmode", m[0] === "prev"); }   // your trip, real time: no play / skip / reset
   return m;
 }
 const VIEWS = {
   live(){
     if (!LSTEPS.length) return {title: "Trip guide", snap: "half", body: `<div class="empty">Add some stops to your trip first.</div>`};
     const note = () => live.src === "demo" ? (live.lang === "th" ? "เดโม · เวลาโดยประมาณ ไม่ใช่ตารางเดินรถจริง · กด ▶ เพื่อจำลองการเดินทาง" : "Demo · rough times, not a timetable · press ▶ to play the day")
-      : live.real ? (live.lang === "th" ? "ใช้เวลาจริงของมือถือ · กด ▶ เพื่อดูตัวอย่างทั้งวัน" : "Using your phone's clock · press ▶ to preview the whole day") : (live.lang === "th" ? "โหมดดูตัวอย่าง · กด 🕒 เพื่อกลับมาใช้เวลาจริง" : "Preview · press 🕒 to go back to real time");
+      : live.real ? (live.lang === "th" ? "ใช้เวลาจริงของมือถือ · กด ▶ เพื่อดูตัวอย่างทั้งวัน" : "Using your phone's clock · press ▶ to preview the whole day") : (live.lang === "th" ? "โหมดดูตัวอย่าง · กด Back to now เพื่อกลับมาใช้เวลาจริง" : "Preview · tap Back to now for real time");
     return {title: live.src === "mine" ? myTrip.name : "Demo: " + LIVE.name, snap: "full",
-      body: `<div id="lv" class="${lvMode()[0] === "real" ? "realmode" : ""}"><div class="lvmode ${lvMode()[0]}"><i></i>${esc(lvMode()[1])}</div><div class="lvbar"><div class="lvclock" id="lvclk"></div>
-        <div class="lvbtns">${live.src === "mine" ? `<button id="lvreal" aria-label="Use real time">🕒</button>` : ""}<button id="lvplay" class="big" aria-label="Simulate the day">${ic("Play")}</button><button id="lvskip" aria-label="Jump to the next moment">${ic("Skip")}</button><button id="lvlang">${live.lang === "th" ? "EN" : "ไทย"}</button><button id="lvreset" aria-label="Start again">${ic("Reset")}</button>${live.src === "mine" ? `<button id="lvprev" class="lvprev">${ic("Play")} Preview the day</button>` : ""}</div>
+      body: `<div id="lv" class="${({real: "realmode", prev: "prevmode"})[lvMode()[0]] || ""}"><div class="lvmode ${lvMode()[0]}"><i></i>${esc(lvMode()[1])}</div><div class="lvbar"><div class="lvclock" id="lvclk"></div>
+        <div class="lvbtns">${live.src === "mine" ? `<button id="lvreal" aria-label="Back to real time">${ic("X")}<span class="lbl">Back to now</span></button>` : ""}<button id="lvplay" class="big" aria-label="Simulate the day">${ic("Play")}</button><button id="lvskip" aria-label="Jump to the next moment">${ic("Skip")}${live.src === "mine" ? `<span class="lbl">Next</span>` : ""}</button><button id="lvlang">${live.lang === "th" ? "EN" : "ไทย"}</button><button id="lvreset" aria-label="Start again">${ic("Reset")}</button>${live.src === "mine" ? `<button id="lvprev" class="lvprev">${ic("Play")} Preview the day</button>` : ""}</div>
         <div class="lvdemo">${note()}</div></div>
         <div id="lvalert"></div><div id="lvcard"></div><div id="lvtl"></div></div>`,
       bind(){
