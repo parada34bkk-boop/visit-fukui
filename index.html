@@ -749,6 +749,35 @@ body.lvmini-on #loc{translate:0 -62px}
 .lvadj .done{background:var(--action);color:#fff}
 .lvcard.t-eat .lvadj .done{background:var(--k-eat)}.lvcard.t-mv .lvadj .done{background:var(--k-mv)}
 .lvadj .more{background:#fff;color:var(--ink);border:1.5px solid #E6E0CF;flex:0 0 auto;padding:0 16px}
+
+/* first visit: learn by doing, like a game tutorial. Few words, a hand shows where to tap */
+#tut{position:fixed;inset:0;z-index:61;pointer-events:none}
+#tut[hidden]{display:none}
+.tu-ring{position:absolute;border-radius:28px;box-shadow:0 0 0 2000px rgba(24,32,18,.5),0 0 0 3px #fff inset;transition:all .35s cubic-bezier(.4,0,.2,1)}
+.tu-ring.pulse{animation:tuPulse 1.4s ease-out infinite}
+@keyframes tuPulse{0%{box-shadow:0 0 0 2000px rgba(24,32,18,.5),0 0 0 3px #fff inset,0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 2000px rgba(24,32,18,.5),0 0 0 3px #fff inset,0 0 0 16px rgba(255,255,255,0)}}
+.tu-ring.none{box-shadow:0 0 0 2000px rgba(24,32,18,.5);width:0!important;height:0!important}
+.tu-hand{position:absolute;width:46px;height:46px;margin:-4px 0 0 -14px;transition:left .35s cubic-bezier(.4,0,.2,1),top .35s cubic-bezier(.4,0,.2,1);filter:drop-shadow(0 3px 6px rgba(0,0,0,.35));animation:tuTap 1.3s ease-in-out infinite}
+.tu-hand svg{width:100%;height:100%;stroke:#26361F;stroke-width:1.6}
+.tu-hand[hidden]{display:none}
+@keyframes tuTap{0%,100%{transform:translate(10px,14px)}40%{transform:translate(0,0)}50%{transform:translate(0,0) scale(.86)}60%{transform:translate(0,0)}}
+.tu-card{position:absolute;left:12px;right:12px;bottom:calc(var(--nav) + var(--safe-b) + 14px);max-width:420px;margin:0 auto;background:var(--card);border-radius:24px;box-shadow:0 12px 36px rgba(0,0,0,.25);padding:14px;display:grid;grid-template-columns:62px 1fr;gap:4px 12px;pointer-events:auto;transition:top .3s,bottom .3s}
+.tu-card.up{bottom:auto;top:calc(12px + var(--safe-t) + 66px)}
+.tu-card.mid{top:50%;bottom:auto;transform:translateY(-50%);grid-template-columns:1fr;text-align:center;padding:22px 18px 16px}
+.tu-card.mid .tu-dino{width:120px;margin:0 auto 4px}
+.tu-dino{width:62px;animation:trBob 2.4s ease-in-out infinite}
+.tu-dino svg{display:block;width:100%;height:auto}
+.tu-txt b{display:block;font-size:24px;font-weight:900;color:var(--ink);line-height:1.15}
+.tu-txt p{margin:4px 0 0;font-size:15px;font-weight:800;color:var(--muted);line-height:1.4}
+.tu-txt.in{animation:trIn .35s ease both}
+.tu-nav{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:10px}
+.tu-card.mid .tu-nav{justify-content:center}
+.tu-nav .tr-next{height:46px;padding:0 24px;font-size:16px}
+.tu-alt{height:46px;padding:0 16px;border-radius:23px;background:var(--soft);color:var(--ink);font:900 14px var(--font)}
+.tu-boom{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.tu-boom i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:tuFall 1.8s ease-in forwards}
+@keyframes tuFall{to{transform:translateY(110vh) rotate(540deg)}}
+@media (prefers-reduced-motion:reduce){.tu-hand,.tu-ring.pulse,.tu-dino,.tu-boom i{animation:none}}
 /* how-to tour: the dinosaur points at the real buttons, one at a time */
 #tour{position:fixed;inset:0;z-index:60}
 #tour[hidden]{display:none}
@@ -833,12 +862,18 @@ body.lvmini-on #loc{translate:0 -62px}
   <div class="kr"><span class="kv"><span class="kpin worth kcar"><i class="carb"><svg class="i" viewBox="0 0 24 24"><path d="M5 16l1.5-5h11l1.5 5M4 16h16v3H4zM7 19v1.5M17 19v1.5"/></svg></i></span></span><span><b>Needs a car</b><em>Hard to reach by train or bus</em></span></div>
   <div class="kr"><span class="kv"><span class="kline"></span></span><span><b>Trip route</b><em>Shown while you look at a trip</em></span></div>
   <p>Tap a pin to open it. Small dots are places tucked away to keep the map tidy: zoom in to see them.</p>
-  <button class="kreplay" id="kreplay">Watch the opening again</button>
+  <button class="kreplay" id="kreplay">Watch the opening again</button><button class="kreplay" id="ktut">Try the 20-second tutorial</button>
 </div>
 <div id="tour" hidden role="dialog" aria-label="How to use Let's Fukui">
   <div class="tr-ring"></div><div class="tr-tap"></div>
   <div class="tr-card"><span class="tr-dino"><svg viewBox="-30 -40 1060 930" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><path id="trb" d="M590 14 L622 44 L639 69 L640 89 L645 103 L654 111 L667 114 L685 111 L702 118 L719 134 L734 136 L746 126 L755 124 L761 130 L773 130 L789 127 L815 139 L851 167 L871 187 L876 198 L894 199 L927 190 L945 190 L948 199 L945 207 L934 215 L927 231 L924 255 L928 268 L936 270 L941 279 L942 294 L950 304 L963 308 L969 316 L966 326 L972 337 L986 349 L994 366 L996 387 L992 399 L983 401 L976 412 L971 432 L957 440 L933 436 L910 440 L887 451 L872 451 L867 440 L851 442 L824 455 L802 459 L785 454 L773 460 L767 477 L760 480 L753 468 L739 463 L721 464 L701 459 L681 450 L662 450 L644 459 L634 477 L633 502 L624 528 L609 554 L584 557 L549 537 L525 529 L513 531 L504 539 L498 551 L503 574 L518 607 L524 630 L521 644 L510 647 L490 639 L478 647 L475 671 L470 681 L462 675 L456 676 L451 682 L441 684 L425 683 L413 691 L406 708 L398 717 L389 720 L377 713 L362 698 L346 717 L328 769 L314 797 L303 800 L296 799 L293 791 L285 787 L271 787 L256 799 L239 824 L218 840 L194 845 L171 843 L150 833 L119 825 L78 819 L56 807 L55 789 L49 779 L39 777 L27 766 L13 747 L10 733 L16 723 L14 711 L4 696 L2 683 L5 672 L12 664 L22 660 L23 663 L17 676 L18 684 L27 687 L35 686 L40 681 L41 674 L38 665 L40 662 L46 663 L48 675 L44 696 L47 709 L56 716 L69 718 L84 716 L107 703 L137 679 L154 671 L157 681 L151 687 L136 689 L132 692 L137 699 L136 706 L131 714 L120 718 L103 718 L120 719 L169 722 L202 711 L219 688 L219 680 L203 687 L194 686 L194 678 L188 671 L178 667 L177 660 L186 652 L197 648 L210 649 L218 655 L221 665 L224 667 L226 661 L234 665 L246 679 L258 684 L271 679 L272 669 L260 653 L261 647 L275 651 L285 646 L291 633 L286 616 L271 593 L269 583 L280 586 L290 594 L297 606 L322 607 L363 598 L381 587 L375 575 L374 561 L378 543 L376 529 L369 518 L376 503 L399 483 L415 486 L424 512 L426 531 L419 542 L419 553 L426 562 L435 567 L446 565 L456 538 L466 487 L451 437 L413 388 L394 352 L395 331 L389 310 L374 290 L377 268 L396 244 L409 219 L415 191 L430 164 L455 137 L470 112 L476 91 L482 83 L488 89 L491 79 L489 53 L497 39 L514 38 L536 28 L561 9Z"/><clipPath id="trc"><use href="#trb"/></clipPath></defs><use href="#trb" fill="#fff" stroke="#fff" stroke-width="60" stroke-linejoin="round"/><use href="#trb" fill="#4C7340"/><path d="M466 487 L456 538 L446 565 L435 567 L426 562 L419 553 L419 542 L426 531 L424 512 L415 486 L399 483 L376 503 L369 518 L376 529 L378 543 L374 561 L375 575 L381 587 L363 598 L322 607 L297 606 L290 594 L280 586 L269 583 L271 593 L286 616 L291 633 L285 646 L275 651 L261 647 L260 653 L272 669 L271 679 L258 684 L246 679 L234 665 L226 661 L224 667 L221 665 L218 655 L210 649 L197 648 L186 652 L177 660 L178 667 L188 671 L194 678 L194 686 L203 687 L219 680 L219 688 L202 711 L169 722 L120 719 L103 718 L120 718 L131 714 L136 706 L137 699 L132 692 L136 689 L151 687 L157 681 L154 671 L137 679 L107 703 L84 716 L69 718 L56 716 L47 709 L44 696 L48 675 L46 663 L40 662 L38 665 L41 674 L40 681 L35 686 L27 687 L18 684 L17 676 L23 663 L22 660 L12 664 L5 672 L2 683 L2 683 L7 678 L11 674 L13 672 L13 674 L14 680 L19 687 L28 691 L39 691 L47 687 L51 681 L49 678 L42 678 L34 682 L29 690 L30 703 L38 716 L53 728 L73 733 L95 731 L115 723 L129 710 L135 696 L134 684 L128 677 L120 678 L113 683 L108 689 L105 693 L104 698 L107 707 L118 719 L139 730 L168 731 L194 720 L212 700 L218 679 L218 665 L217 657 L216 654 L214 655 L212 660 L209 668 L205 676 L202 681 L200 684 L202 686 L208 689 L216 693 L223 697 L232 701 L244 702 L260 698 L275 688 L284 678 L288 671 L290 668 L294 663 L301 652 L306 636 L305 620 L299 610 L290 609 L286 613 L291 619 L307 623 L331 621 L357 612 L379 597 L393 579 L399 561 L400 546 L399 532 L399 522 L399 515 L401 513 L403 514 L404 520 L406 530 L409 541 L415 552 L424 559 L435 557 L446 544 L456 519 L466 487Z" fill="#30492A"/><g clip-path="url(#trc)"><path d="M990 402 Q780 380 618 398 Q586 430 634 472 L660 700 L1060 700 L1060 402Z" fill="#F3EBDC"/><path d="M990 402 Q780 380 618 398 Q586 430 634 472" fill="none" stroke="#1F2C19" stroke-width="22"/></g><use href="#trb" fill="none" stroke="#1F2C19" stroke-width="30" stroke-linejoin="round"/><ellipse cx="770" cy="250" rx="58" ry="50" fill="#fff" stroke="#1F2C19" stroke-width="18"/><circle cx="774" cy="262" r="24" fill="#1F2C19"/></svg></span><div class="tr-txt"><b id="trT"></b><p id="trP"></p></div>
     <div class="tr-nav"><span class="tr-dots" id="trD"></span><button class="tr-skip" id="trSkip">Skip</button><button class="tr-next" id="trNext">Next</button></div></div>
+</div>
+<div id="tut" hidden aria-live="polite">
+  <div class="tu-ring"></div><div class="tu-hand"><svg viewBox="0 0 24 24" class="i"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-.5V8a1.5 1.5 0 0 1 3 0v2m0-1a1.5 1.5 0 0 1 3 0v4.5c0 3.5-2.5 6.5-6 6.5h-1c-2 0-3.3-.8-4.4-2.3L4.3 15a1.5 1.5 0 0 1 2.4-1.8L9 15.5" fill="#fff"/></svg></div>
+  <div class="tu-card"><span class="tu-dino"><svg viewBox="-30 -40 1060 930" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><path id="tub" d="M590 14 L622 44 L639 69 L640 89 L645 103 L654 111 L667 114 L685 111 L702 118 L719 134 L734 136 L746 126 L755 124 L761 130 L773 130 L789 127 L815 139 L851 167 L871 187 L876 198 L894 199 L927 190 L945 190 L948 199 L945 207 L934 215 L927 231 L924 255 L928 268 L936 270 L941 279 L942 294 L950 304 L963 308 L969 316 L966 326 L972 337 L986 349 L994 366 L996 387 L992 399 L983 401 L976 412 L971 432 L957 440 L933 436 L910 440 L887 451 L872 451 L867 440 L851 442 L824 455 L802 459 L785 454 L773 460 L767 477 L760 480 L753 468 L739 463 L721 464 L701 459 L681 450 L662 450 L644 459 L634 477 L633 502 L624 528 L609 554 L584 557 L549 537 L525 529 L513 531 L504 539 L498 551 L503 574 L518 607 L524 630 L521 644 L510 647 L490 639 L478 647 L475 671 L470 681 L462 675 L456 676 L451 682 L441 684 L425 683 L413 691 L406 708 L398 717 L389 720 L377 713 L362 698 L346 717 L328 769 L314 797 L303 800 L296 799 L293 791 L285 787 L271 787 L256 799 L239 824 L218 840 L194 845 L171 843 L150 833 L119 825 L78 819 L56 807 L55 789 L49 779 L39 777 L27 766 L13 747 L10 733 L16 723 L14 711 L4 696 L2 683 L5 672 L12 664 L22 660 L23 663 L17 676 L18 684 L27 687 L35 686 L40 681 L41 674 L38 665 L40 662 L46 663 L48 675 L44 696 L47 709 L56 716 L69 718 L84 716 L107 703 L137 679 L154 671 L157 681 L151 687 L136 689 L132 692 L137 699 L136 706 L131 714 L120 718 L103 718 L120 719 L169 722 L202 711 L219 688 L219 680 L203 687 L194 686 L194 678 L188 671 L178 667 L177 660 L186 652 L197 648 L210 649 L218 655 L221 665 L224 667 L226 661 L234 665 L246 679 L258 684 L271 679 L272 669 L260 653 L261 647 L275 651 L285 646 L291 633 L286 616 L271 593 L269 583 L280 586 L290 594 L297 606 L322 607 L363 598 L381 587 L375 575 L374 561 L378 543 L376 529 L369 518 L376 503 L399 483 L415 486 L424 512 L426 531 L419 542 L419 553 L426 562 L435 567 L446 565 L456 538 L466 487 L451 437 L413 388 L394 352 L395 331 L389 310 L374 290 L377 268 L396 244 L409 219 L415 191 L430 164 L455 137 L470 112 L476 91 L482 83 L488 89 L491 79 L489 53 L497 39 L514 38 L536 28 L561 9Z"/><clipPath id="tuc"><use href="#tub"/></clipPath></defs><use href="#tub" fill="#fff" stroke="#fff" stroke-width="60" stroke-linejoin="round"/><use href="#tub" fill="#4C7340"/><path d="M466 487 L456 538 L446 565 L435 567 L426 562 L419 553 L419 542 L426 531 L424 512 L415 486 L399 483 L376 503 L369 518 L376 529 L378 543 L374 561 L375 575 L381 587 L363 598 L322 607 L297 606 L290 594 L280 586 L269 583 L271 593 L286 616 L291 633 L285 646 L275 651 L261 647 L260 653 L272 669 L271 679 L258 684 L246 679 L234 665 L226 661 L224 667 L221 665 L218 655 L210 649 L197 648 L186 652 L177 660 L178 667 L188 671 L194 678 L194 686 L203 687 L219 680 L219 688 L202 711 L169 722 L120 719 L103 718 L120 718 L131 714 L136 706 L137 699 L132 692 L136 689 L151 687 L157 681 L154 671 L137 679 L107 703 L84 716 L69 718 L56 716 L47 709 L44 696 L48 675 L46 663 L40 662 L38 665 L41 674 L40 681 L35 686 L27 687 L18 684 L17 676 L23 663 L22 660 L12 664 L5 672 L2 683 L2 683 L7 678 L11 674 L13 672 L13 674 L14 680 L19 687 L28 691 L39 691 L47 687 L51 681 L49 678 L42 678 L34 682 L29 690 L30 703 L38 716 L53 728 L73 733 L95 731 L115 723 L129 710 L135 696 L134 684 L128 677 L120 678 L113 683 L108 689 L105 693 L104 698 L107 707 L118 719 L139 730 L168 731 L194 720 L212 700 L218 679 L218 665 L217 657 L216 654 L214 655 L212 660 L209 668 L205 676 L202 681 L200 684 L202 686 L208 689 L216 693 L223 697 L232 701 L244 702 L260 698 L275 688 L284 678 L288 671 L290 668 L294 663 L301 652 L306 636 L305 620 L299 610 L290 609 L286 613 L291 619 L307 623 L331 621 L357 612 L379 597 L393 579 L399 561 L400 546 L399 532 L399 522 L399 515 L401 513 L403 514 L404 520 L406 530 L409 541 L415 552 L424 559 L435 557 L446 544 L456 519 L466 487Z" fill="#30492A"/><g clip-path="url(#tuc)"><path d="M990 402 Q780 380 618 398 Q586 430 634 472 L660 700 L1060 700 L1060 402Z" fill="#F3EBDC"/><path d="M990 402 Q780 380 618 398 Q586 430 634 472" fill="none" stroke="#1F2C19" stroke-width="22"/></g><use href="#tub" fill="none" stroke="#1F2C19" stroke-width="30" stroke-linejoin="round"/><ellipse cx="770" cy="250" rx="58" ry="50" fill="#fff" stroke="#1F2C19" stroke-width="18"/><circle cx="774" cy="262" r="24" fill="#1F2C19"/></svg></span><div class="tu-txt"><b id="tuT"></b><p id="tuP"></p></div>
+    <div class="tu-nav"><span class="tr-dots" id="tuD"></span><button class="tr-skip" id="tuSkip">Skip</button><button class="tr-next" id="tuNext" hidden>Next</button></div></div>
+  <div class="tu-boom" id="tuBoom"></div>
 </div>
 <button class="fab" id="loc" aria-label="Show my location"><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M12 2.5l7 18-7-4-7 4z" fill="currentColor" stroke="none"/></svg></button>
 <div class="teaser" id="teaser" hidden></div>
@@ -2403,6 +2438,73 @@ function resumeLive(){
 $("#lvminigo").onclick = resumeLive;
 $("#lvminix").onclick = () => { stopLive(); live.src = null; updateMini(); };
 setInterval(updateMini, 15000);
+
+/* ---------- first visit: a hands-on tutorial ----------
+   Each step waits for you to do the real thing (tap the pin, add it, open Trips).
+   Taps outside the lit-up spot are held back so nobody gets lost. */
+const TUT = [
+  {t: "Hi! 👋", p: "Let's plan a day in Fukui. It takes 20 seconds.", center: true, btn: "Let's go"},
+  {t: "👆 Tap here", p: "The dinosaur pin.", el: () => pins.dino && pins.dino.el.querySelector(".c"), pad: 10, prep: () => { setTab("explore"); stacks.explore = []; render(); map && map.easeTo({center: [136.5, 36.0], zoom: 8.6, duration: 600}); }, done: () => { const t = topView(); return t && t.v === "place" && t.id === "dino"; }},
+  {t: "＋ Add it", p: "Put it in your trip.", el: () => $("#add"), pad: 4, done: () => !!$('[data-put="0"]') || dayOf("dino") >= 0},
+  {t: "📅 Day 1", p: "Choose the day.", el: () => $('[data-put="0"]'), pad: 4, done: () => dayOf("dino") >= 0},
+  {t: "🗺️ Your trip", p: "It's in Trips.", el: () => $('.tabs [data-tab="trips"]'), pad: 2, done: () => tab === "trips"},
+  {t: "▶ On the day", p: "Tap ▶ and I'll guide you: where to go, which bus, what to see.", el: () => $("#mtgo") || $(".mtc"), pad: 4, btn: "Next"},
+  {t: "You're ready! 🎉", p: "See an orange dot on me? Tap me for a tip.", center: true, end: true}
+];
+let tutAt = -1, tutLoop = null;
+function tutGuard(e){
+  if (tutAt < 0) return;
+  const st = TUT[tutAt]; if (e.target.closest(".tu-card")) return;
+  const el = st.el && st.el();
+  const host = e.target.closest && e.target.closest("button, a, .pin");
+  if (st.done && el && (el.contains(e.target) || (host && host.contains(el)))) return;
+  e.preventDefault(); e.stopPropagation();
+}
+function tutShow(i){
+  tutAt = i; const st = TUT[i], box = $("#tut"), card = box.querySelector(".tu-card");
+  if (st.prep) st.prep();
+  const txt = box.querySelector(".tu-txt"); txt.classList.remove("in"); void txt.offsetWidth; txt.classList.add("in");
+  $("#tuT").textContent = st.t; $("#tuP").textContent = st.p;
+  $("#tuD").innerHTML = TUT.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
+  const nb = $("#tuNext"); nb.hidden = !(st.btn || st.end); nb.textContent = st.end ? "Keep it" : st.btn || "Next";
+  const sk = $("#tuSkip"); sk.textContent = st.end ? "Remove it" : "Skip"; sk.className = st.end ? "tu-alt" : "tr-skip";
+  if (st.end){ $("#tuP").textContent = st.p + " The Dinosaur Museum is in your trip now. Keep it?"; tutBoom(); }
+  card.classList.toggle("mid", !!st.center);
+  tutPlace();
+}
+function tutPlace(){
+  if (tutAt < 0) return;
+  const st = TUT[tutAt], box = $("#tut"), ring = box.querySelector(".tu-ring"), hand = box.querySelector(".tu-hand"), card = box.querySelector(".tu-card");
+  if (st.done && st.done()){ const n = tutAt + 1; tutAt = -2; setTimeout(() => tutShow(n), 550); return; }
+  const el = st.el && st.el();
+  if (!el || st.center){ ring.className = "tu-ring none"; Object.assign(ring.style, {left: "50%", top: "50%"}); hand.hidden = true; return; }
+  const r = el.getBoundingClientRect(), p = st.pad || 4;
+  ring.className = "tu-ring" + (st.done ? " pulse" : "");
+  Object.assign(ring.style, {left: r.left - p + "px", top: r.top - p + "px", width: r.width + 2 * p + "px", height: r.height + 2 * p + "px", borderRadius: Math.min(30, (r.height + 2 * p) / 2) + "px"});
+  hand.hidden = !st.done; Object.assign(hand.style, {left: r.left + r.width / 2 + "px", top: r.top + r.height / 2 + "px"});
+  if (!card.classList.contains("mid")) card.classList.toggle("up", r.top > innerHeight * .5);
+}
+function tutBoom(){
+  const b = $("#tuBoom"); b.innerHTML = "";
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cs = ["#4C7340", "#E4582E", "#E2B54A", "#2E6FA8", "#fff"];
+  for (let k = 0; k < 40; k++) b.insertAdjacentHTML("beforeend", `<i style="left:${Math.random() * 100}%;background:${cs[k % 5]};animation-delay:${Math.random() * .5}s;animation-duration:${1.4 + Math.random()}s"></i>`);
+}
+function tutStart(){
+  const box = $("#tut"); box.hidden = false;
+  document.addEventListener("click", tutGuard, true);
+  tutLoop = setInterval(tutPlace, 220);
+  tutShow(0);
+}
+function tutEnd(remove){
+  if (remove && myTrip){ myTrip.days = myTrip.days.map(d => d.filter(x => x !== "dino")); persist(); render(); }
+  $("#tut").hidden = true; tutAt = -1; clearInterval(tutLoop);
+  document.removeEventListener("click", tutGuard, true);
+  try { ["lf-tut", "lf-tour", "vf-keyseen", "lf-help-explore", "lf-help-place", "lf-help-trips"].forEach(k => localStorage.setItem(k, "1")); } catch (e) {}
+  updateHint();
+}
+$("#tuNext").onclick = () => { const st = TUT[tutAt]; if (!st) return; st.end ? tutEnd(false) : tutShow(tutAt + 1); };
+$("#tuSkip").onclick = () => { const st = TUT[tutAt]; tutEnd(!!(st && st.end)); };
 /* ---------- how-to tour (top-right dinosaur) ---------- */
 const byText = (sel, t) => [...document.querySelectorAll(sel)].find(e => e.textContent.trim().startsWith(t));
 const TOURS = {
@@ -2491,9 +2593,10 @@ $("#brandbtn").onclick = () => tourStart();
 /* keep the orange "tip here" dot in step with the screen you are on */
 { const r0 = render, t0 = setTab; render = function(){ const x = r0.apply(this, arguments); setTimeout(() => { updateHint(); updateMini(); }, 0); return x; }; setTab = function(){ const x = t0.apply(this, arguments); setTimeout(updateHint, 0); return x; }; }
 addEventListener("splashdone", () => setTimeout(updateHint, 400));
+$("#ktut").onclick = () => { showKey(false); tutStart(); };
 $("#kreplay").onclick = () => { try { localStorage.removeItem("lf-splash"); } catch (e) {} location.reload(); };
 $("#keyx").onclick = () => showKey(false);
-try { if (!localStorage.getItem("lf-tour") && !localStorage.getItem("vf-keyseen")) addEventListener("splashdone", () => setTimeout(tourStart, 1200), {once: true}); } catch (e) {}
+try { if (!localStorage.getItem("lf-tut") && !localStorage.getItem("lf-tour") && !localStorage.getItem("vf-keyseen") && !hasStops()) addEventListener("splashdone", () => setTimeout(tutStart, 900), {once: true}); } catch (e) {}
 $("#listbtn").onclick = () => { if (tab !== "explore") return; const t = topView(); if (t && t.v === "list") back(); else { stacks.explore = []; push({v: "list"}); if (!me) locate(false); } };
 const sharedTrip = readShared();
 history.replaceState({vf: 0}, "", sharedTrip ? location.pathname + location.search : undefined);
