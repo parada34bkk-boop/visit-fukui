@@ -2236,7 +2236,7 @@ function ltlHtml(){
 function liveTick(full){
   const box = $("#lv"); if (!box){ stopLive(); return; }
   const cur = lnow(), nx = lnext(), key = (cur ? cur.i : "w" + (nx ? nx.i : "end")) + live.lang;
-  $("#lvclk").innerHTML = `<small>Day ${lday(live.t)} · ${live.real ? (live.lang === "th" ? "เวลาจริง" : "Real time") : live.run ? (live.lang === "th" ? "กำลังจำลอง" : "Simulating") : (live.lang === "th" ? "เวลาจำลอง" : "Preview time")}</small>${lclock(live.t)}`;
+  $("#lvclk").innerHTML = `<small>Day ${lday(live.t)} · ${live.tourBack ? (live.lang === "th" ? "ตัวอย่าง" : "Example") : live.real ? (live.lang === "th" ? "เวลาจริง" : "Real time") : live.run ? (live.lang === "th" ? "กำลังจำลอง" : "Simulating") : (live.lang === "th" ? "เวลาจำลอง" : "Preview time")}</small>${lclock(live.t)}`;
   $("#lvalert").innerHTML = lalert(cur, nx);
   if (full || key !== live.key){
     live.key = key;
@@ -3001,13 +3001,16 @@ const TOURS = {
     {t: "Read before you go", p: "Short articles. Each one ends with a ready-made trip you can use.", el: () => $("#sheet .ccard"), pad: 4},
     {t: "The official site", p: "Photos and details on DISCOVER FUKUI, the prefecture's tourism site.", el: () => $("#sheet .wcard"), pad: 4, last: true}
   ],
-  live: [
+  get live(){ return [
     {t: "Now", p: "What to do right now, and how much time is left here.", el: () => $("#lvcard > .lvcard") || $("#lvcard"), pad: 4},
     {t: "Next", p: "Where you go next and when to leave. Tap it to see the details.", el: () => $("#lvcard .lvnext"), pad: 4},
     {t: "Late or early?", p: "Running late? Tap +15 min and the rest of the day moves with you. Done early? Tap Done.", el: () => $("#lvcard .lvadj"), pad: 4},
     {t: "Listen or go", p: "Hear a 30-second story about the place, or open directions in Google Maps.", el: () => $("#lvcard .lvacts"), pad: 4},
-    {t: "Play the day", p: "Press ▶ to watch the whole day go by fast. Close this screen any time: the bar at the bottom brings you back.", el: () => { const b = $("#lvplay"); return b && b.offsetParent ? b : null; }, pad: 4, last: true}
-  ],
+    /* the last step depends on what you are looking at: your trip now, a preview of it, or the demo */
+    live.src === "mine" && !live.pv ? {t: "Go, and End guide", p: "Close this screen any time: the bar on the map shows what's next, with Go. When your day is over, tap End guide.", el: () => $("#lvend"), pad: 4, last: true}
+      : live.pv ? {t: "Preview the day", p: "Watch the whole day go by fast. Next jumps ahead, End preview takes you back.", el: () => $("#lvplay"), pad: 4, last: true}
+      : {t: "Play the day", p: "Press ▶ to watch the whole day go by fast. Close this screen any time: the bar at the bottom brings you back.", el: () => $("#lvplay"), pad: 4, last: true}
+  ]; },
   place: [
     {t: "Add it to a day", p: "Put this place into a day of My trip. Not sure yet? Choose Ideas and sort it later.", el: () => $("#add"), pad: 4},
     {t: "How to get there", p: "Trains and buses from where you are, with the times.", el: () => byText("#sheet button", "Directions"), pad: 4, last: true}
