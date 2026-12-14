@@ -132,6 +132,16 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .pin .n{position:absolute;top:-8px;right:-8px;min-width:20px;height:20px;border-radius:10px;background:var(--action);color:#fff;font-size:11px;font-weight:900;display:none;align-items:center;justify-content:center;border:2px solid #fff;padding:0 4px}
 .pin.inday .n{display:flex}
 .pin.hide{display:none!important}
+/* near you: places within a 15-min walk of your location show as photo pins with their name */
+.pin.near{display:flex!important}
+.pin.near .c{width:46px!important;height:46px!important;border-width:2.5px}
+.pin.worth.near .c{box-shadow:0 0 0 3px var(--worth),0 4px 12px rgba(38,54,31,.3)}
+.pin.deep.near .c{box-shadow:0 0 0 3px var(--deep),0 4px 12px rgba(38,54,31,.3)}
+.pin.must.near .c{width:56px!important;height:56px!important}
+.pin.near .c .phimg{border-radius:50%}
+.pin.near .c > svg{display:block!important;width:20px;height:20px}
+.pin.near .l{display:block}
+.nearlbl{font:800 11px/1 Nunito,sans-serif;color:#3F6235;background:rgba(245,240,228,.92);padding:4px 8px;border-radius:9px;border:1.5px dashed #4C7340;pointer-events:none;white-space:nowrap}
 .me{width:22px;height:22px;border-radius:50%;background:#2F80ED;border:4px solid #fff;box-shadow:0 0 0 10px rgba(47,128,237,.18),0 2px 6px rgba(0,0,0,.25)}
 
 /* sheet */
@@ -971,6 +981,8 @@ function dist(a, b){
 const fmtDist = d => d < 1 ? `${Math.max(10, Math.round(d * 100) * 10)} m` : d < 10 ? `${d.toFixed(1)} km` : `${Math.round(d)} km`;
 const howLong = d => d <= 2 ? `${Math.max(1, Math.round(d * 1000 / 80))} min walk` : `~${Math.round(d / 35 * 60 + 5)} min drive`;
 let me = null;
+const NEAR_KM = 1;   // about a 15-minute walk
+const isNear = p => !!(me && inFukui() && p && dist(me, p) <= NEAR_KM);
 const inFukui = () => me && dist(me, FUKUI_STN) < 70;
 const origin = () => inFukui() ? me : FUKUI_STN;
 
@@ -1171,7 +1183,7 @@ function initMap(){
   map = new maplibregl.Map({container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [136.25, 35.95], zoom: 8.5, minZoom: 7, maxZoom: 18, attributionControl: {compact: true}, maxBounds: [[134.2, 34.3], [138.1, 37.4]]});
   map.on("style.load", theme);
   map.once("style.load", () => { try { fitAll(0); } catch (e) {} splash.ready(); });   // wake as soon as the map can be drawn, not after every tile
-  map.on("load", () => { mapReady = true; addFukuiShape(); fitAll(0); splash.ready(); drawRoute(); if (routeDay && routeDay.ids.length > 1) showRoute(routeDay.ids, routeDay.label, true); });
+  map.on("load", () => { mapReady = true; addFukuiShape(); drawNear(); fitAll(0); splash.ready(); drawRoute(); if (routeDay && routeDay.ids.length > 1) showRoute(routeDay.ids, routeDay.label, true); });
   map.on("zoom", zoomClass);
   map.on("move", declutterSoon);
   map.on("click", e => { if (!$("#keycard").hidden) showKey(false); if (!e.originalEvent.target.closest(".pin")){ const t = topView(); if (t && t.v === "place") back(); } });
@@ -1230,14 +1242,15 @@ function declutterSoon(){ if (!dcPending && map){ dcPending = true; requestAnima
 function declutter(){
   const z = map.getZoom(), W = map.getContainer().clientWidth, H = map.getContainer().clientHeight;
   const dayIds = routeDay ? routeDay.ids : [];
-  const rank = p => p.id === selected ? -2 : dayIds.includes(p.id) ? -1 : TIER_ORDER[p.tier];
+  const rank = p => p.id === selected ? -2 : dayIds.includes(p.id) || isNear(p) ? -1 : TIER_ORDER[p.tier];
   const size = p => {
+    if (isNear(p) && p.id !== selected && !dayIds.includes(p.id)) return p.tier === "Must" ? 56 : 46;
     if (p.id === selected || dayIds.includes(p.id)) return p.tier === "Must" ? 58 : p.tier === "Worth it" ? 38 : 20;
     if (p.tier === "Must") return z < 9 ? 38 : 54;
     if (p.tier === "Worth it") return z < 9 ? 20 : 34;
     return z < 9 ? 9 : z < 11.5 ? 12 : 16;
   };
-  const hasLabel = p => p.id === selected || dayIds.includes(p.id) || (p.tier === "Must" ? true : p.tier === "Worth it" ? z >= 11.5 : z >= 13);
+  const hasLabel = p => p.id === selected || dayIds.includes(p.id) || isNear(p) || (p.tier === "Must" ? true : p.tier === "Worth it" ? z >= 11.5 : z >= 13);
   const boxes = [];
   const hit = r => boxes.some(q => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
   const stnBox = (st, withLabel) => { const pt = map.project([st.lon, st.lat]); const r = [{x: pt.x - 12, y: pt.y - 12, w: 24, h: 24}]; if (withLabel){ const lw = st.name.length * 6.2 + 14; r.push({x: pt.x - lw / 2, y: pt.y + 14, w: lw, h: 18}); } return r; };
@@ -1247,6 +1260,8 @@ function declutter(){
   list.forEach(p => {
     if (!stnDone && rank(p) >= 1) placeMajorStations();
     const el = pins[p.id].el, pt = map.project([p.lon, p.lat]), s = size(p);
+    const nr = isNear(p); el.classList.toggle("near", nr);
+    if (nr && !el.querySelector(".phimg") && photoSrcs(p).length) el.querySelector(".c > svg").insertAdjacentHTML("afterend", photoHtml(p, true));
     el.style.zIndex = p.id === selected ? 30 : dayIds.includes(p.id) ? 20 : 10 - TIER_ORDER[p.tier] * 3;
     if (pt.x < -80 || pt.y < -80 || pt.x > W + 80 || pt.y > H + 80 || !s){ el.classList.remove("dot", "nolabel"); return; }
     const r = {x: pt.x - s / 2, y: pt.y - s / 2, w: s, h: s};
@@ -1255,7 +1270,7 @@ function declutter(){
     el.classList.remove("dot"); boxes.push(r);
     if (!hasLabel(p)){ el.classList.remove("nolabel"); return; }
     const lw = mapName(p).length * 6.6 + 18, lr = {x: pt.x - lw / 2, y: pt.y + s / 2 + 2, w: lw, h: 20};
-    if (!keep && hit(lr)) el.classList.add("nolabel");
+    if ((!keep || (nr && p.id !== selected && !dayIds.includes(p.id))) && hit(lr)) el.classList.add("nolabel");
     else { el.classList.remove("nolabel"); boxes.push(lr); }
   });
   if (!stnDone) placeMajorStations();
@@ -2396,18 +2411,38 @@ function locate(center){
     me = {lat: pos.coords.latitude, lon: pos.coords.longitude};
     $("#loc").classList.add("on");
     if (map){
-      if (!meMarker){ const el = document.createElement("div"); el.className = "me"; meMarker = new maplibregl.Marker({element: el}).setLngLat([me.lon, me.lat]).addTo(map); }
+      if (!meMarker){ const el = document.createElement("div"); el.className = "me"; el.style.zIndex = 25; meMarker = new maplibregl.Marker({element: el}).setLngLat([me.lon, me.lat]).addTo(map); }
       else meMarker.setLngLat([me.lon, me.lat]);
     }
     if (first && center) centerMe();
     first = false;
+    drawNear(); declutterSoon();
     const tv = topView();
     if (tv && tv.v === "list" && (!prev || dist(prev, me) > .1)) render({keepScroll: true, keepRoute: true});
   }, err => { watchId = null; toast(err.code === 1 ? "Location is blocked. Allow it in Settings" : "Couldn't find your location"); }, {enableHighAccuracy: true, maximumAge: 15000, timeout: 20000});
 }
+/* the 15-minute-walk ring around you */
+let nearLbl = null;
+function drawNear(){
+  if (!map || !me || !mapReady) return;
+  if (!inFukui()){ if (map.getLayer("near-fill")) ["near-fill", "near-line"].forEach(l => map.setLayoutProperty(l, "visibility", "none")); if (nearLbl) nearLbl.remove(), nearLbl = null; return; }
+  const ring = [], R = 6371, la = me.lat * Math.PI / 180;
+  for (let i = 0; i <= 64; i++){ const a = i / 64 * 2 * Math.PI; ring.push([me.lon + (NEAR_KM / R) * Math.sin(a) / Math.cos(la) * 180 / Math.PI, me.lat + (NEAR_KM / R) * Math.cos(a) * 180 / Math.PI]); }
+  const data = {type: "Feature", geometry: {type: "Polygon", coordinates: [ring]}};
+  if (map.getSource("near")) map.getSource("near").setData(data);
+  else {
+    map.addSource("near", {type: "geojson", data});
+    map.addLayer({id: "near-fill", type: "fill", source: "near", paint: {"fill-color": "#4C7340", "fill-opacity": .07}});
+    map.addLayer({id: "near-line", type: "line", source: "near", paint: {"line-color": "#4C7340", "line-width": 2, "line-opacity": .7, "line-dasharray": [2, 2]}});
+  }
+  ["near-fill", "near-line"].forEach(l => map.setLayoutProperty(l, "visibility", "visible"));
+  const top = [me.lon, me.lat + (NEAR_KM / R) * 180 / Math.PI];
+  if (!nearLbl){ const el = document.createElement("div"); el.className = "nearlbl"; el.textContent = "15 min walk"; nearLbl = new maplibregl.Marker({element: el, anchor: "center"}).setLngLat(top).addTo(map); }
+  else nearLbl.setLngLat(top);
+}
 function centerMe(){
   if (!inFukui()){ toast(`You're ${fmtDist(dist(me, FUKUI_STN))} from Fukui`); return; }
-  map && map.easeTo({center: [me.lon, me.lat], zoom: 14, offset: padOffset(), duration: 800});
+  map && map.easeTo({center: [me.lon, me.lat], zoom: 13.5, offset: padOffset(), duration: 800});
 }
 
 let tt;
