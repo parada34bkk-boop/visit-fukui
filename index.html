@@ -279,6 +279,15 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .ask .askc.menu .askno{height:46px;border-radius:14px;margin-top:6px;font:800 15px Nunito,sans-serif}
 .ask .askin{height:46px;border-radius:12px;border:2px solid #CFC6AE;padding:0 12px;font:700 16px Nunito,sans-serif;color:var(--ink);background:#fff}
 
+/* small place card: a row of photos under the name */
+.pcredit{margin:-2px 0 8px;font-size:11.5px;font-weight:700;color:var(--muted)}
+.shead.hasstrip{flex-wrap:wrap;row-gap:10px}
+.shead .hstrip{flex:0 0 100%;display:flex;gap:6px;overflow:hidden;height:104px;margin:0 -14px 0 0;cursor:pointer}
+.shead .hstrip .hs{flex:0 0 46%;height:100%;border-radius:14px;overflow:hidden;display:block}
+.shead .hstrip .hs.must{background:#E9B4A6}.shead .hstrip .hs.worth{background:#A9D3CC}.shead .hstrip .hs.deep{background:#C7B8E0}
+.shead .hstrip .hs.noimg{display:none}
+.shead .hstrip img{width:100%;height:100%;object-fit:cover;display:block}
+
 /* trip card: 1 big + 2 small photos, all in the normal flow */
 .tcard .cover3{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:136px;border-radius:14px;overflow:hidden;margin:0 0 8px}
 .tcard .cover3.n1{grid-template-columns:1fr;grid-template-rows:1fr}
@@ -1520,7 +1529,9 @@ function render(opts = {}){
   const out = VIEWS[t.v](t);
   const depth = stacks[tab].length;
   const left = depth > rootDepth(tab) ? (depth === 1 ? `<button class="hb" id="hback" aria-label="Close">${ic("X")}</button>` : `<button class="hb" id="hback" aria-label="Back">${ic("Back")}</button>`) : "";
-  $("#shead").innerHTML = `${left}${out.sub ? `<div class="htx"><h2>${esc(out.title)}</h2><small>${out.sub}</small></div>` : `<h2>${esc(out.title)}</h2>`}${out.right || ""}`;
+  $("#shead").innerHTML = `${left}${out.sub ? `<div class="htx"><h2>${esc(out.title)}</h2><small>${out.sub}</small></div>` : `<h2>${esc(out.title)}</h2>`}${out.right || ""}${out.strip || ""}`;
+  $("#shead").classList.toggle("hasstrip", !!out.strip);
+  { const hs = $("#shead .hstrip"); if (hs) hs.onclick = () => { if (snap === "peek") setSnap("half"); }; }
   { const hx = $("#shead .htx"); if (hx) hx.onclick = () => { if (snap === "peek") setSnap("half"); }; }
   const body = $("#sbody"), keep = opts.keepScroll ? body.scrollTop : 0;
   body.innerHTML = out.body;
@@ -2267,8 +2278,11 @@ const VIEWS = {
       ${where >= 0 || idea ? `<button class="rm" data-put="out">Take out</button>` : ""}</div></div>`;
     return {
       title: shortName(p), snap: "peek",
+      /* a few photos right in the small card, like Google Maps, so you want to see more */
+      strip: (() => { const srcs = []; if (p.img) srcs.push([p.img]); if (p.dfimg) [1, 2, 3].forEach(n => srcs.push([`${p.dfimg}${n}_m.jpg`, `${p.dfimg}${n}_l.jpg`]));
+        const pick = srcs.slice(0, 3); return pick.length ? `<div class="hstrip">${pick.map(c => `<span class="hs ${tk}"><img src="${c[0]}" data-srcs="${c.join("|")}" data-i="0" alt="" referrerpolicy="no-referrer" onerror="nextSrc(this)"></span>`).join("")}</div>` : ""; })(),
       sub: `<span class="tier ${tk}">${esc(p.tier)}</span> ${esc(p.area)} · ${fmtDist(d)} · ${esc(NOCAR[p.nocar][1])}`,
-      body: `${photoSrcs(p).length ? `<figure class="pic photo ${tk}">${ic(p.type)}${photoHtml(p)}<figcaption>${esc(p.credit || PHOTO_CREDIT)}</figcaption></figure>` : `<div class="photo ${tk}">${ic(p.type)}<span>Photo coming soon</span></div>`}
+      body: `${p.img || p.dfimg ? `<p class="pcredit">${esc(p.img ? (p.credit || PHOTO_CREDIT) : PHOTO_CREDIT)}${p.img && p.dfimg && p.credit && p.credit !== PHOTO_CREDIT ? ` · more: ${esc(PHOTO_CREDIT)}` : ""}</p>` : `<div class="photo ${tk}">${ic(p.type)}<span>Photo coming soon</span></div>`}
         <div class="meta"><span class="tier ${tk}">${esc(p.tier)}</span><span>${esc(p.jp)} · ${esc(p.area)}</span><button class="beenbtn ${isBeen(id) ? "on" : ""}" id="been" aria-pressed="${isBeen(id)}">${isBeen(id) ? "✓ Been there" : "Been here before?"}</button></div>
         <div class="pills"><span class="pill g">${fmtDist(d)} ${here ? "away" : "from Fukui Stn"}</span><span class="pill">${esc(p.best)}</span></div>
         <p class="why">${esc(p.why)}</p>${p.df ? `<a class="dfmore" href="${esc(p.df)}" target="_blank" rel="noopener">More photos and details on DISCOVER FUKUI ↗</a>` : ""}
