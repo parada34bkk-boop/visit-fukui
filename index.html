@@ -281,6 +281,9 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 
 .shead .hclose{margin-left:auto}
 .shead .htx + .hclose,.shead h2 + .hclose{margin-left:0}
+#scratch{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:auto;min-height:56px;padding:8px 14px}
+#scratch svg{display:none}
+#scratch .gsub{font-size:12px;font-weight:700;color:var(--muted)}
 /* small place card: a row of photos under the name */
 .pcredit{margin:-2px 0 8px;font-size:11.5px;font-weight:700;color:var(--muted)}
 .shead.hasstrip{flex-wrap:wrap;row-gap:10px}
@@ -2354,7 +2357,7 @@ const VIEWS = {
         ${seg("car", [["0", "No car"], ["1", "Rental car"]], tf.car ? "1" : "0")}
         ${exact.map(tripCard).join("")}
         ${extra.length ? `<h3>${extraTitle}</h3>${extra.map(tripCard).join("")}` : ""}
-        <button class="ghost" id="scratch" style="margin-top:14px">Start from scratch instead</button>`,
+        <button class="ghost" id="scratch" style="margin-top:14px">${ic("Do")} Make my own trip<small class="gsub">Pick places on the map, the app sets the order and times</small></button>`,
       bind(){
         sheet.querySelectorAll("[data-days]").forEach(b => b.onclick = () => { tf.days = b.dataset.days; saveTf(); render({keepScroll: true, keepRoute: true}); });
         sheet.querySelectorAll("[data-car]").forEach(b => b.onclick = () => { tf.car = b.dataset.car === "1"; saveTf(); render({keepScroll: true, keepRoute: true}); });
@@ -2366,9 +2369,9 @@ const VIEWS = {
           const go = () => {
             const ideas = myTrip ? myTrip.ideas || [] : [];
             myTrip = {name: "My Fukui trip", from: null, done: [], days: Array.from({length: +tf.days}, () => []), ideas};
-            myDay = 0; persist(); openMyTrip();
+            myDay = 0; persist(); addStops(0);   // straight to the map, with the "Adding to Day 1" bar and Done
           };
-          if (hasStops()) return askCard("Start a new trip?", "Your current days will be cleared. Your saved ideas stay.", "Start new", go);
+          if (hasStops()) return askCard("Make a new trip?", "Your current days will be cleared. Your saved ideas stay.", "Make new", go);
           go();
         };
       }};
