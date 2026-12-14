@@ -2638,7 +2638,7 @@ function helpKey(){
   if (tab === "trips" && (!n || n === "trips")) return "trips";
   if (tab === "trips" && n === "mytrip" && $("#startlive")) return "mytrip";
   if (tab === "now" && n === "discover") return "now";
-  if (tab === "explore" && (!n || n === "list")) return "explore";
+  if (tab === "explore" && !n) return "explore";
   return null;
 }
 const helpSeen = k => { try { return !!localStorage.getItem("lf-help-" + k); } catch (e) { return true; } };
@@ -2646,6 +2646,22 @@ function updateHint(){
   const k = helpKey(), b = $("#brandbtn"); if (!b) return;
   const on = !!(k && !helpSeen(k) && !(k === "explore" && localStorage.getItem("lf-tour")));
   b.classList.toggle("hint", on); b.dataset.help = k || "explore";
+}
+/* screens without their own walk-through: the dino explains the screen in one line instead of jumping to the map tips */
+const SCREEN_TIPS = {
+  station: ["This station", "Buses and trains from here with their times, and the places you can walk to."],
+  list: ["Places near you", "Sorted by distance. Tap a place to see what it is and how to get there."],
+  search: ["Search", "Type a place, a food or a town. Tap a result to open it."],
+  trip: ["A ready-made trip", "Every stop with its time. Tap Use this trip to make it yours, then change anything."],
+  plan: ["Plan my route", "Choose your days and places. The app puts them in order, with times."],
+  shared: ["A trip shared with you", "Look through the days, then take it to make it your trip."],
+  column: ["A short read", "About a minute to read. The trip at the end can be used in one tap."],
+  now: ["This season", "Events and things to see in Fukui this month. Tap one to see where it is."],
+  mytrip: ["Edit your trip", "Move a stop with ↑ ↓, change the time with − and +, or tap ✕ to remove it."]
+};
+function screenTip(){
+  const v = topView && topView(), tip = (v && SCREEN_TIPS[v.v]) || ["This screen", "Tap ← at the top to go back to where you were."];
+  return [{t: tip[0], p: tip[1], el: () => $("#brandbtn"), pad: 4, last: true}];
 }
 let TOUR = TOURS.explore, tourKey = "explore";
 let tourAt = -1;
@@ -2665,14 +2681,16 @@ function tourPlace(i, el){
   const txt = box.querySelector(".tr-txt"); txt.classList.remove("in"); void txt.offsetWidth; txt.classList.add("in");
   $("#trT").textContent = st.t; $("#trP").textContent = st.p;
   $("#trD").innerHTML = TOUR.map((_, k) => `<i class="${k === i ? "on" : ""}"></i>`).join("");
-  const mk = st.last && tourKey === "explore";
-  $("#trSkip").textContent = mk ? "Map key" : "Skip";
-  $("#trSkip").className = mk ? "tr-alt" : "tr-skip";
+  const mk = st.last && tourKey === "explore", sc = tourKey === "screen";
+  $("#trSkip").textContent = sc ? "Map tips" : mk ? "Map key" : "Skip";
+  $("#trSkip").className = mk || sc ? "tr-alt" : "tr-skip";
   $("#trNext").textContent = st.last ? "Got it" : "Next";
+  $("#trD").style.visibility = TOUR.length > 1 ? "" : "hidden";
+  tap.style.display = sc ? "none" : "";
 }
 function tourStart(k){
   if (!$("#keycard").hidden) showKey(false);
-  tourKey = k || helpKey() || "explore"; TOUR = TOURS[tourKey] || TOURS.explore;
+  tourKey = k || helpKey() || "screen"; TOUR = tourKey === "screen" ? screenTip() : TOURS[tourKey] || TOURS.explore;
   if (tourKey === "explore" && typeof setSnap === "function" && !wide()) try { setSnap("closed"); } catch (e) {}
   const box = $("#tour"); box.hidden = false; box.classList.add("go");
   if (tourKey === "live" && livePrep()) return setTimeout(() => tourShow(0), 250);
@@ -2691,7 +2709,7 @@ function liveUnprep(){
 }
 function tourEnd(key){ const box = $("#tour"); box.hidden = true; box.classList.remove("go"); tourAt = -1; if (tourKey === "live") liveUnprep(); try { localStorage.setItem("lf-help-" + tourKey, "1"); if (tourKey === "explore"){ localStorage.setItem("lf-tour", "1"); localStorage.setItem("vf-keyseen", "1"); } } catch (e) {} updateHint(); if (key) showKey(true); }
 $("#trNext").onclick = e => { e.stopPropagation(); tourAt < TOUR.length - 1 ? tourShow(tourAt + 1) : tourEnd(); };
-$("#trSkip").onclick = e => { e.stopPropagation(); tourEnd(TOUR[tourAt] && TOUR[tourAt].last && tourKey === "explore"); };
+$("#trSkip").onclick = e => { e.stopPropagation(); if (tourKey === "screen"){ tourEnd(); return tourStart("explore"); } tourEnd(TOUR[tourAt] && TOUR[tourAt].last && tourKey === "explore"); };
 $("#tour").onclick = e => { if (!e.target.closest(".tr-card")) $("#trNext").click(); };
 addEventListener("resize", () => { if (tourAt >= 0) tourShow(tourAt); });
 addEventListener("keydown", e => { if (e.key === "Escape" && tourAt >= 0) tourEnd(); });
