@@ -547,11 +547,11 @@ nav.tabs svg{width:24px;height:24px}
 .nextday{display:block;width:100%;text-align:center;margin:8px 0 4px;padding:11px;border-radius:14px;background:var(--soft);font-weight:900;font-size:14px;color:var(--action)}
 
 /* opening: the Fukui dinosaur naps while the map loads, wakes up, then becomes the outline on the map */
-#splash{position:fixed;inset:0;z-index:9999;background:#F5F0E4;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:background-color .55s ease .1s;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#splash{position:fixed;inset:0;z-index:9999;background:#F5F0E4;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:background-color .7s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #splash .sp-in{position:relative;width:min(84vw,430px);margin-top:-6vh}
-#splash svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:0 0;transition:transform .75s cubic-bezier(.55,0,.2,1)}
+#splash svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:0 0;transition:transform .85s cubic-bezier(.45,0,.2,1)}
 #splash .sp-fill,#splash .sp-face{transition:opacity .45s ease}
-#splash .sp-edge{transition:opacity .5s ease 1.35s}
+#splash .sp-edge{transition:opacity .45s ease .75s}
 .sp-jaw{transform-box:view-box;transform-origin:800px 392px;animation:spOpenMouth .5s ease-out both,spBreathe 2.4s ease-in-out .5s infinite}
 @keyframes spOpenMouth{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes spBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.78)}}
@@ -575,7 +575,7 @@ nav.tabs svg{width:24px;height:24px}
 #splash .sp-skip{position:absolute;bottom:calc(24px + var(--safe-b));left:0;right:0;text-align:center;font:800 13px var(--font);color:#8A8572;transition:opacity .3s}
 #splash.morph{background-color:rgba(245,240,228,0);pointer-events:none}
 #splash.morph .sp-word,#splash.morph .sp-skip{opacity:0}
-#splash.morph .sp-fill,#splash.morph .sp-face{opacity:0;transition-delay:1.15s}
+#splash.morph .sp-fill,#splash.morph .sp-face{opacity:0;transition:opacity .5s ease .4s}
 #splash.morph .sp-edge{opacity:0}
 #splash.gone{opacity:0;transition:opacity .25s}
 @media (prefers-reduced-motion:reduce){.sp-all{animation:none}.sp-jaw{animation:none}#splash .sp-z span{animation:none}#splash .sp-z{display:none}}
@@ -718,8 +718,8 @@ const splash = (() => {
         if (isFinite(k) && k > 0) svg.style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
       } catch (e) {}
       el.classList.add("morph");
-      setTimeout(() => { remove(); dispatchEvent(new Event("splashdone")); }, 2000);
-    }, 650);
+      setTimeout(() => { remove(); dispatchEvent(new Event("splashdone")); }, 1300);
+    }, 380);
   };
   el.addEventListener("click", () => finish(true));
   setTimeout(() => finish(false), 9000);   // never block the app if the map can't load
