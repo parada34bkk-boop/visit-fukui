@@ -254,6 +254,21 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .shead .htx small{font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .shead .htx .tier{font-size:11px;padding:1px 7px;border-radius:8px;margin-right:2px}
 
+/* My trip: day tabs read "Day 1" first, stops under it */
+.days button.dtab{height:auto;min-width:76px;padding:7px 16px 6px;border-radius:16px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.1}
+.days button.dtab b{font-size:16px;font-weight:900}
+.days button.dtab small{font-size:12px;font-weight:800;opacity:.75}
+/* one main button (the guide); Go is the smaller one */
+.mtfoot{display:flex;gap:8px}
+.mtfoot #startlive{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
+.mtfoot #startlive svg{width:18px;height:18px}
+.cta.go.sec{flex:none;width:auto;padding:0 18px;background:#fff;color:#3F6235;border:2px solid #4C7340;display:flex;align-items:center;gap:6px}
+/* Live guide on your own trip, in real time: no demo controls */
+#lv.realmode #lvplay,#lv.realmode #lvskip,#lv.realmode #lvreset,#lv.realmode #lvreal{display:none}
+.lvbtns .lvprev{display:none}
+#lv.realmode .lvbtns .lvprev{display:inline-flex;align-items:center;gap:6px;width:auto!important;padding:0 14px!important;border-radius:22px!important;font-weight:900;font-size:13.5px;white-space:nowrap}
+.lvprev svg{width:15px;height:15px}
+
 /* trip card: 1 big + 2 small photos, all in the normal flow */
 .tcard .cover3{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:136px;border-radius:14px;overflow:hidden;margin:0 0 8px}
 .tcard .cover3.n1{grid-template-columns:1fr;grid-template-rows:1fr}
@@ -2079,7 +2094,7 @@ function lcardHtml(cur, nx){
 }
 function lthen(cur, nx){
   const after = cur ? LSTEPS[cur.i + 1] : null;
-  return after && cur ? `<button class="lvnext t-${lkind(after)}" data-jump="${after.i}"><span class="ni">${lstepPic(after)}</span><span class="nt"><small>${live.lang === "th" ? "ต่อไป" : "Next"} · ${after.t}</small><b>${esc(after.title)}</b></span><span class="nin">${lmin(after.a - live.t)}</span></button>` : "";
+  return after && cur ? `<button class="lvnext t-${lkind(after)}" data-jump="${after.i}"><span class="ni">${lstepPic(after)}</span><span class="nt"><small>${live.lang === "th" ? "ต่อไป" : "Next"} · ${after.t}</small><b>${esc(after.title)}</b></span><span class="nin">${live.lang === "th" ? "อีก " : "in "}${lmin(after.a - live.t)}</span></button>` : "";
 }
 const lkind = st => !st ? "see" : st.k === "move" ? "mv" : st.k === "meal" ? "eat" : st.k === "sleep" || /^Sleep/i.test(st.title) ? "bed" : "see";
 /* a place shows its photo; travel, meals and the night keep their icons */
@@ -2173,6 +2188,7 @@ function lvMode(){
     : live.real ? ["real", th ? "สด · ทริปของคุณ · เวลาจริงตอนนี้" : "LIVE · Your trip · real time now"]
     : ["prev", th ? "ดูตัวอย่าง · ทริปของคุณ · กด 🕒 กลับเวลาจริง" : "PREVIEW · Your trip · tap 🕒 for real time"];
   const el = $(".lvmode"); if (el){ el.className = "lvmode " + m[0]; el.innerHTML = `<i></i>${esc(m[1])}`; }
+  const lv = $("#lv"); if (lv) lv.classList.toggle("realmode", m[0] === "real");   // your trip, real time: no play / skip / reset
   return m;
 }
 const VIEWS = {
@@ -2181,8 +2197,8 @@ const VIEWS = {
     const note = () => live.src === "demo" ? (live.lang === "th" ? "เดโม · เวลาโดยประมาณ ไม่ใช่ตารางเดินรถจริง · กด ▶ เพื่อจำลองการเดินทาง" : "Demo · rough times, not a timetable · press ▶ to play the day")
       : live.real ? (live.lang === "th" ? "ใช้เวลาจริงของมือถือ · กด ▶ เพื่อดูตัวอย่างทั้งวัน" : "Using your phone's clock · press ▶ to preview the whole day") : (live.lang === "th" ? "โหมดดูตัวอย่าง · กด 🕒 เพื่อกลับมาใช้เวลาจริง" : "Preview · press 🕒 to go back to real time");
     return {title: live.src === "mine" ? myTrip.name : "Demo: " + LIVE.name, snap: "full",
-      body: `<div id="lv"><div class="lvmode ${lvMode()[0]}"><i></i>${esc(lvMode()[1])}</div><div class="lvbar"><div class="lvclock" id="lvclk"></div>
-        <div class="lvbtns">${live.src === "mine" ? `<button id="lvreal" aria-label="Use real time">🕒</button>` : ""}<button id="lvplay" class="big" aria-label="Simulate the day">${ic("Play")}</button><button id="lvskip" aria-label="Jump to the next moment">${ic("Skip")}</button><button id="lvlang">${live.lang === "th" ? "EN" : "ไทย"}</button><button id="lvreset" aria-label="Start again">${ic("Reset")}</button></div>
+      body: `<div id="lv" class="${lvMode()[0] === "real" ? "realmode" : ""}"><div class="lvmode ${lvMode()[0]}"><i></i>${esc(lvMode()[1])}</div><div class="lvbar"><div class="lvclock" id="lvclk"></div>
+        <div class="lvbtns">${live.src === "mine" ? `<button id="lvreal" aria-label="Use real time">🕒</button>` : ""}<button id="lvplay" class="big" aria-label="Simulate the day">${ic("Play")}</button><button id="lvskip" aria-label="Jump to the next moment">${ic("Skip")}</button><button id="lvlang">${live.lang === "th" ? "EN" : "ไทย"}</button><button id="lvreset" aria-label="Start again">${ic("Reset")}</button>${live.src === "mine" ? `<button id="lvprev" class="lvprev">${ic("Play")} Preview the day</button>` : ""}</div>
         <div class="lvdemo">${note()}</div></div>
         <div id="lvalert"></div><div id="lvcard"></div><div id="lvtl"></div></div>`,
       bind(){
@@ -2204,6 +2220,7 @@ const VIEWS = {
           }, 200);
           liveTick();
         };
+        const pv = $("#lvprev"); if (pv) pv.onclick = () => $("#lvplay").click();
         $("#lvskip").onclick = () => { if (live.real){ stopLive(); live.real = false; setNote(); } lskip(); };
         $("#lvlang").onclick = () => { live.lang = live.lang === "en" ? "th" : "en"; try { speechSynthesis.cancel(); } catch (e) {} live.speaking = false; $("#lvlang").textContent = live.lang === "th" ? "EN" : "ไทย"; setNote(); liveTick(true); };
         $("#lvreset").onclick = () => { stopLive(); live.real = false; live.t = LSTEPS[0].a - 10; setNote(); liveTick(true); };
@@ -2385,16 +2402,15 @@ const VIEWS = {
     const nx = nextStop(), nxToday = nx && nx.day === myDay ? nx.p : null;
     return {title: myTrip.name, snap: "full",
       right: `${edit ? "" : `<button class="hb" id="share" aria-label="Share this trip"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M6 12H5v8.5h14V12h-1"/></svg></button>`}<button class="hb txt" id="edit">${edit ? "Done" : "Edit"}</button>`,
-      body: `${edit ? "" : `<div class="mybanner ${justUsed ? "pop" : ""}"><span class="mbk" aria-hidden="true">✓</span><span class="mbt"><b>${justUsed ? "This is your trip now" : "Your trip"}</b><small>${myTrip.from != null && TRIPS[myTrip.from] ? `Made from “${esc(TRIPS[myTrip.from].name)}” · change anything` : "Saved on this phone · change anything"}</small></span></div>`}<div class="days sticky">${myTrip.days.map((d, k) => `<button data-mday="${k}" aria-pressed="${k === myDay}">Day ${k + 1}${d.length ? ` · ${d.length} stop${d.length > 1 ? "s" : ""}` : ""}</button>`).join("")}${edit ? `<button id="addday" aria-label="Add a day">+ Day</button>` : ""}</div>
+      body: `${edit ? "" : `<div class="mybanner ${justUsed ? "pop" : ""}"><span class="mbk" aria-hidden="true">✓</span><span class="mbt"><b>${justUsed ? "This is your trip now" : "Your trip"}</b><small>${myTrip.from != null && TRIPS[myTrip.from] ? `Made from “${esc(TRIPS[myTrip.from].name)}” · change anything` : "Saved on this phone · change anything"}</small></span></div>`}<div class="days sticky">${myTrip.days.map((d, k) => `<button class="dtab" data-mday="${k}" aria-pressed="${k === myDay}"><b>Day ${k + 1}</b><small>${d.length ? `${d.length} stop${d.length > 1 ? "s" : ""}` : "empty"}</small></button>`).join("")}${edit ? `<button id="addday" aria-label="Add a day">+ Day</button>` : ""}</div>
         ${daybar}
-        ${plan && !edit ? `<button class="lvfeat" id="startlive" style="margin:6px 0 10px"><span class="k2">▶ Start trip guide</span><b>Day ${myDay + 1}: let the app guide you</b><span>What to do now, when to leave, the story of each place and what to buy</span></button>` : ""}
-        ${total >= 2 && !edit ? `<button class="planbtn" id="plan"><span class="pi">${ic("Spark")}</span><span><b>${myTrip.opt ? "Re-plan my route" : "Plan my route for me"}</b><small>${myTrip.opt ? "Change the days, start station or pace" : "Sorts the order, splits the days and sets the times"}</small></span></button>` : ""}
+        ${total >= 2 && !edit && (myTrip.ideas.length || myTrip.from == null) ? `<button class="planbtn" id="plan"><span class="pi">${ic("Spark")}</span><span><b>${myTrip.opt ? "Sort my places again" : "Sort my places into days"}</b><small>${myTrip.opt ? "Change the days, start station or pace" : myTrip.ideas.length ? `Puts your ${myTrip.ideas.length} idea${myTrip.ideas.length > 1 ? "s" : ""} and stops in order, by day, with times` : "Puts your places in order, by day, with times"}</small></span></button>` : ""}
         ${plan ? `<div class="sum"><span>Day ${myDay + 1} · ${clock(plan.start)} to ${clock(plan.end)}</span><span style="color:${plan.over ? "var(--must)" : "var(--muted)"}">${spareTxt(plan)}</span></div><div class="meter ${plan.over ? "over" : ""}"><i style="width:${Math.min(100, plan.len / plan.budget * 100)}%"></i></div><p class="tmeta">${esc(baseOf(o.from).name)} → ${esc(baseOf(o.to).name)} · ${PACES[o.pace].label} pace · ${o.car ? "Rental car" : "No car"} · times are estimates</p>${edit ? `<div class="ebanner"><b>Editing Day ${myDay + 1}</b>Move stops with ↑ ↓, set your time with −15 / +15, remove with ✕. Tap <b>Done</b> when you finish.</div>` : ""}${html}` : `<div class="empty">No stops on this day yet.${myTrip.ideas.length ? `<br>You have ${myTrip.ideas.length} in Ideas: tap <b>Plan my route for me</b> to sort them into days, or <b>+ Day ${myDay + 1}</b> next to one.` : ""}</div>`}
         <button class="ghost" id="addstops">${ic("Do")} Add stops from the map</button>
         <div class="ideas-h"><h3>Ideas${myTrip.ideas.length ? ` (${myTrip.ideas.length})` : ""}</h3><small>Saved, not in a day yet</small></div>
         ${myTrip.ideas.length ? myTrip.ideas.map(P).filter(Boolean).map(p => `<div class="idea-row">${thumb(p)}<button class="tx" data-place="${p.id}"><b>${esc(shortName(p))}</b><span>${carOnly(p) && tripNoCar() ? "Needs a car · " : ""}${esc(p.area)}</span></button><button class="put" data-put="${p.id}">+ Day ${myDay + 1}</button><button class="x" data-unidea="${p.id}" aria-label="Remove from ideas">✕</button></div>`).join("") : '<p class="hint" style="margin-top:0">Add places in any order: tap <b>Add to trip → Ideas</b> on any place. Then <b>Plan my route for me</b> puts them into days with times.</p>'}
         ${edit ? `<button class="ghost danger" id="clear">Delete this trip</button>` : `<p class="hint">Tap the number when you've been there. ${myTrip.from != null ? `<button class="linkbtn" id="orig">See the original plan with times</button>` : ""}</p>`}`,
-      foot: nxToday ? `<a class="cta go" href="${gmapsUrl(nxToday)}" target="_blank" rel="noopener">${ic(carOnly(nxToday) ? "Car" : "Train")} Go to ${esc(shortName(nxToday))}</a>` : ids.length ? `<p class="fnote" style="margin:4px 0">Day ${myDay + 1} done. Nice!</p>` : "",
+      foot: plan && !edit ? `<div class="mtfoot"><button class="cta" id="startlive">${ic("Play")} Start trip guide · Day ${myDay + 1}</button>${nxToday ? `<a class="cta go sec" href="${gmapsUrl(nxToday)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(shortName(nxToday))} in Google Maps">${ic(carOnly(nxToday) ? "Car" : "Train")} Go</a>` : ""}</div>${nxToday ? `<p class="fnote" style="margin:6px 0 0">Next: ${esc(shortName(nxToday))} · the guide tells you when to leave and which bus</p>` : ids.length ? `<p class="fnote" style="margin:6px 0 0">Day ${myDay + 1} done. Nice!</p>` : ""}` : nxToday ? `<a class="cta go" href="${gmapsUrl(nxToday)}" target="_blank" rel="noopener">${ic(carOnly(nxToday) ? "Car" : "Train")} Go to ${esc(shortName(nxToday))}</a>` : "",
       bind(v){
         $("#edit").onclick = () => { v.edit = !v.edit; render({keepScroll: true, keepRoute: true}); };
         sheet.querySelectorAll("[data-mday]").forEach(b => b.onclick = () => { myDay = +b.dataset.mday; render(); });
