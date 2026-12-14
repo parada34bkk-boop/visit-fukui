@@ -957,6 +957,8 @@ const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov
 const MONTH_LONG = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const P = id => PLACES.find(p => p.id === id);
 const shortName = p => p.name.replace("Fukui Prefectural ", "").replace(" (Castle in the Sky)", "").replace(" · Rainbow Line Summit Park", "").replace(" (baikamo flowers)", "").replace(" (Seidaiji)", "").replace(" (Mt Kusuya)", "");
+const MAP_LABEL = {ichijodani: "Ichijodani Ruins", heisenji: "Heisenji Shrine"};
+const mapName = p => MAP_LABEL[p.id] || shortName(p);
 const FUKUI_STN = {lat: 36.062, lon: 136.223};
 const thisMonth = new Date().getMonth() + 1;
 const nextMonths = [1, 2].map(n => (thisMonth + n - 1) % 12 + 1);
@@ -1181,7 +1183,7 @@ function initMap(){
     /* pop-in order after the opening: must-sees first, the rest bubble up after them */
     el.style.setProperty("--pd", (p.tier === "Must" ? 0 : 260) + Math.round((Math.abs(p.lon * 997 + p.lat * 991) % 1) * 420) + "ms");
     el.setAttribute("aria-label", `${p.name}, ${p.tier}`);
-    el.innerHTML = `<span class="c">${ic(p.type)}${p.tier === "Must" ? photoHtml(p, true) : ""}<span class="n"></span>${carOnly(p) ? `<span class="carb" title="Needs a car">${ic("Car")}</span>` : ""}</span><span class="l">${esc(shortName(p))}</span>`;
+    el.innerHTML = `<span class="c">${ic(p.type)}${p.tier === "Must" ? photoHtml(p, true) : ""}<span class="n"></span>${carOnly(p) ? `<span class="carb" title="Needs a car">${ic("Car")}</span>` : ""}</span><span class="l">${esc(mapName(p))}</span>`;
     el.addEventListener("click", ev => { ev.stopPropagation(); openPlace(p.id); });
     pins[p.id] = {el, m: new maplibregl.Marker({element: el, anchor: "center"}).setLngLat([p.lon, p.lat]).addTo(map)};
     el.setAttribute("aria-label", `${p.name}, ${p.tier}`); el.dataset.id = p.id;
@@ -1252,7 +1254,7 @@ function declutter(){
     if (!must && hit(r)){ el.classList.add("dot"); el.classList.remove("nolabel"); el.style.zIndex = 1; return; }
     el.classList.remove("dot"); boxes.push(r);
     if (!hasLabel(p)){ el.classList.remove("nolabel"); return; }
-    const lw = shortName(p).length * 6.6 + 18, lr = {x: pt.x - lw / 2, y: pt.y + s / 2 + 2, w: lw, h: 20};
+    const lw = mapName(p).length * 6.6 + 18, lr = {x: pt.x - lw / 2, y: pt.y + s / 2 + 2, w: lw, h: 20};
     if (!keep && hit(lr)) el.classList.add("nolabel");
     else { el.classList.remove("nolabel"); boxes.push(lr); }
   });
