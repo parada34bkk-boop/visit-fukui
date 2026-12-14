@@ -1093,8 +1093,22 @@ const splash = (() => {
     el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge");
     if (hint) hint.textContent = "Zzz… not yet, still loading";
   });
-  setTimeout(setReady, 8000);   // never keep anyone out if the map is slow: after 8 s a tap always works
-  return {ready(){ setTimeout(setReady, Math.max(0, minShow - (Date.now() - t0))); }};
+  /* stay asleep until the map AND the main photos (Must-see pins, trip covers) are in, so nothing shows up empty */
+  let mapOK = false, photosOK = false;
+  const check = () => { if (mapOK && photosOK) setTimeout(setReady, Math.max(0, minShow - (Date.now() - t0))); else if (mapOK && hint && !ready) hint.textContent = "Loading photos…"; };
+  try {
+    const firstSrc = p => p.img ? p.img : p.dfimg ? `${p.dfimg}1_m.jpg` : null;
+    const want = new Set(PLACES.filter(p => p.tier === "Must").map(firstSrc));
+    TRIPS.forEach(t => { const c = [...new Set(t.stops.map(x => x.place).filter(Boolean))].map(id => PLACES.find(x => x.id === id)).filter(Boolean).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]).find(p => photoSrcs(p).length); if (c) want.add(firstSrc(c)); });
+    const list = [...want].filter(Boolean);
+    let left = list.length;
+    const one = () => { if (--left <= 0 && !photosOK){ photosOK = true; check(); } };
+    if (!left){ photosOK = true; }
+    list.forEach(src => { const im = new Image(); im.referrerPolicy = "no-referrer"; im.onload = im.onerror = one; im.src = src; });
+  } catch (e) { photosOK = true; }
+  setTimeout(() => { photosOK = true; check(); }, 12000);   // a slow phone network never keeps anyone out: after 12 s the photos stop holding the door
+  setTimeout(setReady, 15000);   // and after 15 s a tap always works, even if the map is slow
+  return {ready(){ mapOK = true; check(); }};
 })();
 
 /* ---------- state ---------- */
@@ -1569,7 +1583,7 @@ function tripCard({t, i}){
   const n = tripNotes(t);
   const cover = hi.find(p => photoSrcs(p).length);
   return `<button class="tcard" data-trip="${i}">
-    ${cover ? `<span class="cover photo ${tierKey(cover.tier)}">${ic(cover.type)}${photoHtml(cover)}</span>` : ""}
+    ${cover ? `<span class="cover photo ${tierKey(cover.tier)}">${ic(cover.type)}${photoHtml(cover, true)}</span>` : ""}
     <span class="hl">${hi.map(p => `<span class="${tierKey(p.tier)}" title="${esc(shortName(p))}">${ic(p.type)}</span>`).join("")}</span>
     <b>${esc(t.name)}</b><span>${esc(t.blurb)}</span>
     <span class="route">${ic(isCar(t) ? "Car" : "Train")}${esc(t.start)} → ${esc(t.end)}</span>
