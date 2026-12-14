@@ -224,6 +224,17 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .tcard.isMine{outline:2.5px solid #4C7340;outline-offset:-2.5px;background:#EEF3E8}
 .tcard .mytag{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:10px;background:#4C7340;color:#fff;font-style:normal;font-size:11.5px;font-weight:900;vertical-align:2px}
 
+/* ready-made trip: a photo for every stop */
+.stop .bx.hasph{flex-direction:row;align-items:center;gap:12px;padding:8px 30px 8px 8px}
+.stop .bx .stx{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.stop .sph{width:72px;height:72px;flex:none;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff}
+.stop .sph.must{background:#E9B4A6}.stop .sph.worth{background:#A9D3CC}.stop .sph.deep{background:#C7B8E0}
+.stop .sph > svg{display:none;width:24px;height:24px}
+.stop .sph.noimg > svg{display:block}
+.stop .sph .phimg{position:static;inset:auto;width:100%;height:100%;display:block;object-fit:cover}
+.seemap{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;margin:2px 0 6px;border-radius:19px;background:var(--soft);color:var(--ink);font-weight:800;font-size:13.5px}
+.seemap svg{width:18px;height:18px;color:var(--action)}
+
 /* trip card: 1 big + 2 small photos, all in the normal flow */
 .tcard .cover3{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:136px;border-radius:14px;overflow:hidden;margin:0 0 8px}
 .tcard .cover3.n1{grid-template-columns:1fr;grid-template-rows:1fr}
@@ -2284,21 +2295,26 @@ const VIEWS = {
     const dk = days.indexOf(t.day), nights = nightsOf(tr), lastDay = dk === days.length - 1;
     const from = dk === 0 ? `at ${tr.start}` : stayAt(nights.stays[dk - 1], "in");
     let html = `<div class="tl-end tstart"><span class="tt"></span><span class="dot"></span>${dk === 0 ? "Start" : "Wake up"} ${esc(from)}</div>`;
+    const shownPh = new Set();
     stops.forEach((s, k) => {
       if (k){ const chk = /\(check/i.test(s.how); html += `<div class="leg ${chk ? "chk" : ""}">${esc(stripCheck(s.how))}${chk ? " · not checked yet" : ""}</div>`; }
       const off = s.months && !s.months.includes(thisMonth);
-      html += `<div class="stop"><span class="tm">${esc(s.time)}</span>${s.place ? `<button class="bx" data-place="${s.place}">` : '<div class="bx">'}<b>${esc(s.stop)}</b>${k === 0 && s.how ? `<span>${esc(stripCheck(s.how))}</span><br>` : ""}${s.tip ? `<span>${esc(s.tip)}</span>` : ""}${off ? `<br><span style="color:var(--warn);font-weight:900">Not on in ${MONTH_LONG[thisMonth - 1]}</span>` : ""}${s.place ? `<i class="chev">${ic("Back")}</i></button>` : "</div>"}</div>`;
+      const sp = s.place && !shownPh.has(s.place) && P(s.place) && photoSrcs(P(s.place)).length ? P(s.place) : null;   // a photo for each place (once), so you see what the trip looks like
+      if (sp) shownPh.add(s.place);
+      html += `<div class="stop"><span class="tm">${esc(s.time)}</span>${s.place ? `<button class="bx ${sp ? "hasph" : ""}" data-place="${s.place}">` : '<div class="bx">'}${sp ? `<span class="sph ${tierKey(sp.tier)}">${ic(sp.type)}${photoHtml(sp, true)}</span>` : ""}<span class="stx"><b>${esc(s.stop)}</b>${k === 0 && s.how ? `<span>${esc(stripCheck(s.how))}</span><br>` : ""}${s.tip ? `<span>${esc(s.tip)}</span>` : ""}${off ? `<br><span style="color:var(--warn);font-weight:900">Not on in ${MONTH_LONG[thisMonth - 1]}</span>` : ""}</span>${s.place ? `<i class="chev">${ic("Back")}</i></button>` : "</div>"}</div>`;
     });
     const mine = myTrip && myTrip.from === t.i;
     const beenHere = tripPlaces(tr).filter(p => isBeen(p.id));
-    return {title: tr.name, snap: "half",
+    return {title: tr.name, snap: "full",
       body: `<div class="pills"><span class="pill">${esc(tr.length)}</span><span class="pill ${isCar(tr) ? "" : "g"}">${isCar(tr) ? "Rental car" : "No car needed"}</span><span class="pill">${esc(tr.start)} → ${esc(tr.end)}</span>${n.now.map(x => `<span class="pill now">${MONTHS[thisMonth - 1]}: ${esc(x)}</span>`).join("")}</div>
+        <button class="seemap" id="seemap">${ic("Route")} See the route on the map</button>
         ${days.length > 1 ? `<div class="days sticky">${days.map(d => `<button data-day="${d}" aria-pressed="${d === t.day}">Day ${d}</button>`).join("")}</div>` : '<div style="height:10px"></div>'}
         ${html}<div class="tl-end tstart"><span class="tt"></span><span class="dot"></span>${lastDay ? `Going home from ${esc(tr.end)}` : `🛏 Tonight: ${esc(stayAt(nights.stays[dk], "in").replace(/^in /, ""))}`}</div>${lastDay ? "" : `<button class="nextday" data-day="${days[dk + 1]}">Day ${days[dk + 1]} starts ${esc(stayAt(nights.stays[dk], "in"))} →</button>`}
         <div class="hint">Times are a rough plan. Anything marked "not checked yet" needs checking before you go. Tap a stop to see it.</div>`,
       foot: mine ? `<div class="inuse"><span aria-hidden="true">✓</span>You're using this trip</div><button class="cta mineb" id="usetrip">Open your trip ›</button>` : `<button class="cta" id="usetrip">Use this trip</button><p class="fnote">${beenHere.length ? `You've been to ${beenHere.map(p => esc(shortName(p))).join(", ")}: they'll be skipped` : "You can change the stops after"}</p>`,
       bind(v){
         sheet.querySelectorAll("[data-day]").forEach(b => b.onclick = () => { v.day = +b.dataset.day; render(); });
+        const sm = $("#seemap"); if (sm) sm.onclick = () => { setSnap("peek"); const ids = [...new Set(stops.filter(x => x.place).map(x => x.place))]; if (ids.length > 1) setTimeout(() => showRoute(ids, tr.name, true), 350); };
         $("#usetrip").onclick = () => {
           if (mine){ openMyTrip(); return; }
           const go = () => {
