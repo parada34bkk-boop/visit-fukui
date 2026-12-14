@@ -269,6 +269,16 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 #lv.realmode .lvbtns .lvprev{display:inline-flex;align-items:center;gap:6px;width:auto!important;padding:0 14px!important;border-radius:22px!important;font-weight:900;font-size:13.5px;white-space:nowrap}
 .lvprev svg{width:15px;height:15px}
 
+/* ⋯ menu */
+.hb.more{font-size:22px;font-weight:900;line-height:1;letter-spacing:1px}
+.ask .askc.menu{gap:4px}
+.ask .askc.menu > b{margin:0 4px 6px}
+.ask .mitem{display:flex;align-items:center;gap:12px;height:50px;padding:0 14px;border-radius:14px;background:var(--soft);color:var(--ink);font-weight:800;font-size:15.5px;text-align:left}
+.ask .mitem svg{width:20px;height:20px}
+.ask .mitem.del{color:#C9461F}
+.ask .askc.menu .askno{height:46px;border-radius:14px;margin-top:6px;font:800 15px Nunito,sans-serif}
+.ask .askin{height:46px;border-radius:12px;border:2px solid #CFC6AE;padding:0 12px;font:700 16px Nunito,sans-serif;color:var(--ink);background:#fff}
+
 /* trip card: 1 big + 2 small photos, all in the normal flow */
 .tcard .cover3{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:136px;border-radius:14px;overflow:hidden;margin:0 0 8px}
 .tcard .cover3.n1{grid-template-columns:1fr;grid-template-rows:1fr}
@@ -2401,7 +2411,7 @@ const VIEWS = {
     const total = myTrip.days.reduce((a, d) => a + d.length, 0) + myTrip.ideas.length;
     const nx = nextStop(), nxToday = nx && nx.day === myDay ? nx.p : null;
     return {title: myTrip.name, snap: "full",
-      right: `${edit ? "" : `<button class="hb" id="share" aria-label="Share this trip"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M6 12H5v8.5h14V12h-1"/></svg></button>`}<button class="hb txt" id="edit">${edit ? "Done" : "Edit"}</button>`,
+      right: `${edit ? "" : `<button class="hb more" id="tmenu" aria-label="More: share, rename or delete this trip" aria-haspopup="true">⋯</button>`}<button class="hb txt" id="edit">${edit ? "Done" : "Edit"}</button>`,
       body: `${edit ? "" : `<div class="mybanner ${justUsed ? "pop" : ""}"><span class="mbk" aria-hidden="true">✓</span><span class="mbt"><b>${justUsed ? "This is your trip now" : "Your trip"}</b><small>${myTrip.from != null && TRIPS[myTrip.from] ? `Made from “${esc(TRIPS[myTrip.from].name)}” · change anything` : "Saved on this phone · change anything"}</small></span></div>`}<div class="days sticky">${myTrip.days.map((d, k) => `<button class="dtab" data-mday="${k}" aria-pressed="${k === myDay}"><b>Day ${k + 1}</b><small>${d.length ? `${d.length} stop${d.length > 1 ? "s" : ""}` : "empty"}</small></button>`).join("")}${edit ? `<button id="addday" aria-label="Add a day">+ Day</button>` : ""}</div>
         ${daybar}
         ${total >= 2 && !edit && (myTrip.ideas.length || myTrip.from == null) ? `<button class="planbtn" id="plan"><span class="pi">${ic("Spark")}</span><span><b>${myTrip.opt ? "Sort my places again" : "Sort my places into days"}</b><small>${myTrip.opt ? "Change the days, start station or pace" : myTrip.ideas.length ? `Puts your ${myTrip.ideas.length} idea${myTrip.ideas.length > 1 ? "s" : ""} and stops in order, by day, with times` : "Puts your places in order, by day, with times"}</small></span></button>` : ""}
@@ -2434,10 +2444,11 @@ const VIEWS = {
         });
         $("#addstops").onclick = () => addStops(myDay);
         const sh = $("#share"); if (sh) sh.onclick = shareTrip;
+        const tm = $("#tmenu"); if (tm) tm.onclick = tripMenu;
         sheet.querySelectorAll("[data-put]").forEach(b => b.onclick = () => { const id = b.dataset.put; placeIn(id, myDay); render({keepScroll: true}); toast(`Moved to Day ${myDay + 1}`); });
         sheet.querySelectorAll("[data-unidea]").forEach(b => b.onclick = () => { const id = b.dataset.unidea; placeIn(id, null); render({keepScroll: true}); toast("Removed from ideas", "Undo", () => { placeIn(id, "idea"); render({keepScroll: true}); }); });
         const og = $("#orig"); if (og) og.onclick = () => push({v: "trip", i: myTrip.from, day: Math.min(myDay + 1, [...new Set(TRIPS[myTrip.from].stops.map(s => s.day))].length)});
-        const cl = $("#clear"); if (cl) cl.onclick = () => { askCard("Delete this trip?", "Its days and saved ideas will be removed from this phone.", "Delete", () => { myTrip = null; persist(); stacks.trips = [{v: "trips"}]; render(); updateTeaser(); toast("Trip deleted"); }, true); };
+        const cl = $("#clear"); if (cl) cl.onclick = deleteTrip;
       }};
   },
   plan(t){
@@ -2662,12 +2673,43 @@ function endAddStops(back){
   const bar = $("#addbar"); if (bar) bar.hidden = true;
   if (back !== false){ myDay = d; openMyTrip(); }
 }
+/* My trip ⋯ menu: share, rename, delete. Delete asks first, and can be undone for a few seconds */
+function tripMenu(){
+  let box = $("#ask");
+  if (!box){ box = document.createElement("div"); box.id = "ask"; box.className = "ask"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); document.body.appendChild(box); }
+  box.innerHTML = `<div class="askc menu"><b>${esc(myTrip ? myTrip.name : "My trip")}</b>
+    <button class="mitem" id="m_share"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M6 12H5v8.5h14V12h-1"/></svg>Share trip</button>
+    <button class="mitem" id="m_name">✎<span>Rename trip</span></button>
+    <button class="mitem del" id="m_del">🗑<span>Delete trip</span></button>
+    <button class="askno" id="m_x">Cancel</button></div>`;
+  box.hidden = false;
+  const close = () => { box.hidden = true; };
+  box.onclick = e => { if (e.target === box) close(); };
+  $("#m_x").onclick = close;
+  $("#m_share").onclick = () => { close(); shareTrip(); };
+  $("#m_del").onclick = () => { close(); deleteTrip(); };
+  $("#m_name").onclick = () => {
+    box.innerHTML = `<div class="askc"><b>Rename trip</b><input class="askin" id="m_in" maxlength="40" value="${esc(myTrip.name)}" aria-label="Trip name"><div class="askb"><button class="askno" id="askno">Cancel</button><button class="askok" id="askok">Save</button></div></div>`;
+    const inp = $("#m_in"); setTimeout(() => { inp.focus(); inp.select(); }, 50);
+    $("#askno").onclick = close;
+    const save = () => { const v = inp.value.trim(); if (v){ myTrip.name = v; persist(); render({keepScroll: true}); } close(); };
+    $("#askok").onclick = save; inp.onkeydown = e => { if (e.key === "Enter") save(); };
+  };
+}
+function deleteTrip(){
+  if (!myTrip) return;
+  askCard("Delete this trip?", `"${myTrip.name}": its days and saved ideas will be removed from this phone.`, "Delete", () => {
+    const backup = JSON.parse(JSON.stringify(myTrip)), bDay = myDay;
+    myTrip = null; persist(); stacks.trips = [{v: "trips"}]; render(); updateTeaser(); updateBadge();
+    toast("Trip deleted", "Undo", () => { myTrip = backup; myDay = bDay; persist(); updateBadge(); openMyTrip(); toast("Trip is back"); });
+  }, true);
+}
 function toast(text, action, fn){
   const el = $("#toast");
   el.innerHTML = `<span>${esc(text)}</span>${action ? `<button id="tact">${esc(action)}</button>` : ""}`;
   el.classList.add("show"); el.classList.toggle("act", !!action);
   if (action) $("#tact").onclick = () => { el.classList.remove("show"); fn(); };
-  clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), action ? 4000 : 1800);
+  clearTimeout(tt); tt = setTimeout(() => el.classList.remove("show"), action ? 6000 : 1800);
 }
 
 /* wire up */
