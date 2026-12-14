@@ -1419,6 +1419,8 @@ function setTab(t){
     return;
   }
   tab = t;
+  /* once you have a trip, the Trips tab opens it straight away; tap Trips again for all trips */
+  if (t === "trips" && stacks.trips.length <= rootDepth("trips") && hasStops()) stacks.trips = [{v: "trips"}, {v: "mytrip"}];
   document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   render();
 }
@@ -2533,7 +2535,7 @@ const TUT = [
   {t: "＋ Add it", p: "Put it in your trip.", el: () => $("#add"), pad: 4, done: () => !!$('[data-put="0"]') || dayOf("dino") >= 0},
   {t: "📅 Day 1", p: "Choose the day.", el: () => $('[data-put="0"]'), pad: 4, done: () => dayOf("dino") >= 0},
   {t: "🗺️ Your trip", p: "It's in Trips.", el: () => $('.tabs [data-tab="trips"]'), pad: 2, done: () => tab === "trips"},
-  {t: "▶ On the day", p: "Tap ▶ and I'll guide you: where to go, which bus, what to see.", el: () => $("#mtgo") || $(".mtc"), pad: 4, btn: "Next"},
+  {t: "▶ On the day", p: "Tap ▶ and I'll guide you: where to go, which bus, what to see.", el: () => $("#mtgo") || $("#startlive") || $(".mtc"), pad: 4, btn: "Next"},
   {t: "You're ready! 🎉", p: "See an orange dot on me? Tap me for a tip.", center: true, end: true}
 ];
 let tutAt = -1, tutLoop = null;
