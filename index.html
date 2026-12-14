@@ -545,10 +545,11 @@ nav.tabs svg{width:24px;height:24px}
 #splash svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:0 0;transition:transform .8s cubic-bezier(.6,0,.25,1)}
 #splash .sp-fill,#splash .sp-face{transition:opacity .45s ease}
 #splash .sp-edge{transition:opacity .5s ease .75s}
-.sp-jaw{transform-box:view-box;transform-origin:800px 392px;transform:scaleY(0);animation:spYawn 3s ease-in-out infinite}
-@keyframes spYawn{0%,18%{transform:scaleY(0)}42%{transform:scaleY(1.06)}50%,66%{transform:scaleY(1)}86%,100%{transform:scaleY(0)}}
-.sp-all{transform-box:view-box;transform-origin:520px 640px;animation:spStretch 3s ease-in-out infinite}
-@keyframes spStretch{0%,18%,86%,100%{transform:rotate(0)}45%,62%{transform:rotate(-4deg) scale(1.02)}}
+.sp-jaw{transform-box:view-box;transform-origin:800px 392px;animation:spOpenMouth .5s ease-out both,spBreathe 2.4s ease-in-out .5s infinite}
+@keyframes spOpenMouth{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes spBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.78)}}
+.sp-all{transform-box:view-box;transform-origin:520px 640px;animation:spStretch 2.4s ease-in-out .5s infinite}
+@keyframes spStretch{0%,100%{transform:rotate(0)}50%{transform:rotate(-1.5deg)}}
 #splash.awake .sp-all{animation:none}
 .sp-eyeo{opacity:0;transform-box:view-box;transform-origin:770px 250px}
 #splash.awake .sp-eyeo{opacity:1;animation:spOpen .35s ease-out}
@@ -559,6 +560,7 @@ nav.tabs svg{width:24px;height:24px}
 #splash .sp-z span{position:absolute;opacity:0;animation:spZ 3s ease-out infinite}
 #splash .sp-z span:nth-child(2){animation-delay:1s;font-size:1.3em}
 #splash .sp-z span:nth-child(3){animation-delay:2s;font-size:1.6em}
+#splash .sp-z span{animation-duration:2.4s}#splash .sp-z span:nth-child(2){animation-delay:.8s}#splash .sp-z span:nth-child(3){animation-delay:1.6s}
 @keyframes spZ{0%{opacity:0;transform:translate(0,10px)}20%{opacity:.9}100%{opacity:0;transform:translate(26px,-46px)}}
 #splash.awake .sp-z{display:none}
 #splash .sp-word{position:absolute;left:54%;top:67%;font-family:var(--font);font-weight:900;line-height:.9;color:#26361F;font-size:calc(min(84vw,430px)*.075);transition:opacity .35s}
@@ -568,7 +570,7 @@ nav.tabs svg{width:24px;height:24px}
 #splash.morph .sp-fill,#splash.morph .sp-face,#splash.morph .sp-word,#splash.morph .sp-skip{opacity:0}
 #splash.morph .sp-edge{opacity:0}
 #splash.gone{opacity:0;transition:opacity .25s}
-@media (prefers-reduced-motion:reduce){.sp-all{animation:none}.sp-jaw{animation:none;transform:scaleY(0)}#splash .sp-z span{animation:none}#splash .sp-z{display:none}}
+@media (prefers-reduced-motion:reduce){.sp-all{animation:none}.sp-jaw{animation:none}#splash .sp-z span{animation:none}#splash .sp-z{display:none}}
 </style>
 </head>
 <body class="zf">
@@ -688,7 +690,7 @@ const splash = (() => {
   const el = document.getElementById("splash"); if (!el) return {ready(){}};
   const t0 = Date.now(), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let first = true; try { first = !localStorage.getItem("lf-splash"); localStorage.setItem("lf-splash", "1"); } catch (e) {}
-  const minShow = calm ? 0 : first ? 3200 : 900;   // first visit: one full yawn; after that, short
+  const minShow = calm ? 0 : first ? 1200 : 500;   // sleep until the map is ready; just long enough to be seen
   let done = false;
   const remove = () => { if (el.parentNode) el.remove(); };
   const finish = fast => {
