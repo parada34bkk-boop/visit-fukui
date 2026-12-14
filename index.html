@@ -781,6 +781,7 @@ body.pins-in .pin .l,body.pins-in .stn{animation:pinFade .35s ease calc(var(--pd
 .lvmini .mx{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;opacity:.7}
 .lvmini .mx svg.i{width:18px;height:18px}
 body.lvmini-on #sbody{padding-bottom:84px}
+body.lvmini-on .sfoot:not([hidden]){padding-bottom:74px}
 body.lvmini-on .teaser{visibility:hidden}
 body.lvmini-on #loc{translate:0 -62px}
 /* running late / leaving early */
@@ -2633,39 +2634,41 @@ $("#tuSkip").onclick = () => { const st = TUT[tutAt]; tutEnd(!!(st && st.end)); 
 const byText = (sel, t) => [...document.querySelectorAll(sel)].find(e => e.textContent.trim().startsWith(t));
 const TOURS = {
   explore: [
-    {t: "Tap a pin", p: "See what a place is, how long to stay, and how to get there without a car.", el: () => { const p = pins.dino || pins[Object.keys(pins)[0]]; return p && p.el.querySelector(".c"); }, pad: 10},
-    {t: "Filter the map", p: "Show only food, things to do, or events happening now.", el: () => $("#chips"), pad: 4},
-    {t: "Discover", p: "Short reads before you go: first time in Fukui, Zen, dinosaurs, what's on this month.", el: () => $('.tabs [data-tab="now"]'), pad: 2},
-    {t: "Trips", p: "Your own trip on top, ready-made trips below. Start the trip guide from here on the day.", el: () => $('.tabs [data-tab="trips"]'), pad: 2},
-    {t: "Look for my orange dot", p: "When a screen is new to you, I show an orange dot. Tap me for a quick tip about that screen.", el: () => $("#brandbtn"), pad: 4, last: true}
+    {t: "Tap a pin", p: "See what a place is, how long to stay, and how to get there without a car. Tap Add to trip to save it.", el: () => { const p = pins.dino || pins[Object.keys(pins)[0]]; return p && p.el.querySelector(".c"); }, pad: 10},
+    {t: "Filter the map", p: "Show only food, things to do, or events. Pin colors: red = Must see, teal = Worth it, purple = Deep & unseen.", el: () => $("#chips"), pad: 4},
+    {t: "Discover", p: "Easy articles to read before your trip: first time in Fukui, Zen, dinosaurs, and what's on this month.", el: () => $('.tabs [data-tab="now"]'), pad: 2},
+    {t: "Trips", p: "Ready-made trips, and your own trip. Once you have a trip, this tab opens it. Tap Trips again to see all trips.", el: () => $('.tabs [data-tab="trips"]'), pad: 2},
+    {t: "Look for my orange dot", p: "See an orange dot on me, here at the top right? Tap me for a quick tip about that screen.", el: () => $("#brandbtn"), pad: 4, last: true}
   ],
   trips: [
     {t: "Your trip", p: "Everything you saved, by day. Open it to change the plan, or start the trip guide.", el: () => $("#mine") || $(".mtc"), pad: 4},
     {t: "Try the live guide", p: "A sample trip with a fast clock, so you can see what the guide does on the day.", el: () => $("#livedemo"), pad: 4},
     {t: "How long are you staying?", p: "Pick 1, 2 or 3+ days.", el: () => $("#sheet .seg"), pad: 4},
-    {t: "Car or no car", p: "Without a car, trips only use trains and buses that really run.", el: () => $$("#sheet .seg")[1], pad: 4},
+    {t: "Car or no car", p: "No car? Then trips use only trains and buses.", el: () => $$("#sheet .seg")[1], pad: 4},
     {t: "Open a trip", p: "See every stop and how long to stay, then add the whole trip to My trip.", el: () => $("#sheet .tcard"), pad: 4, last: true}
   ],
   mytrip: [
     {t: "Your days", p: "Each tab is one day. The number shows how many stops it has.", el: () => $("#sheet .days"), pad: 4},
     {t: "Start, time and tonight", p: "Where the day starts, what time, and where you sleep. The next day starts from there.", el: () => $("#sheet .daybar"), pad: 4},
     {t: "On the day", p: "Start the trip guide: what to do now, when to leave, and which bus to take.", el: () => $("#startlive"), pad: 4},
+    {t: "Go", p: "Opens directions to your next stop in Google Maps.", el: () => $(".cta.go"), pad: 4},
     {t: "Change your plan", p: "Edit shows each stop with its photo, so you can move or remove it without remembering names.", el: () => $("#edit"), pad: 4, last: true}
   ],
   now: [
     {t: "What's on now", p: "The best thing happening in Fukui this month.", el: () => $("#sheet .hero"), pad: 4},
-    {t: "Read before you go", p: "Short columns. Each one ends with a ready-made trip you can use.", el: () => $("#sheet .ccard"), pad: 4},
+    {t: "Read before you go", p: "Short articles. Each one ends with a ready-made trip you can use.", el: () => $("#sheet .ccard"), pad: 4},
     {t: "The official site", p: "Photos and details on DISCOVER FUKUI, the prefecture's tourism site.", el: () => $("#sheet .wcard"), pad: 4, last: true}
   ],
   live: [
     {t: "Now", p: "What to do right now, and how much time is left here.", el: () => $("#lvcard > .lvcard") || $("#lvcard"), pad: 4},
     {t: "Next", p: "Where you go next and when to leave. Tap it to see the details.", el: () => $("#lvcard .lvnext"), pad: 4},
     {t: "Late or early?", p: "Running late? Tap +15 min and the rest of the day moves with you. Done early? Tap Done.", el: () => $("#lvcard .lvadj"), pad: 4},
-    {t: "Listen or go", p: "Hear the place's story in 30 seconds, or open the way there in Google Maps.", el: () => $("#lvcard .lvacts"), pad: 4},
+    {t: "Listen or go", p: "Hear a 30-second story about the place, or open directions in Google Maps.", el: () => $("#lvcard .lvacts"), pad: 4},
+    {t: "ภาษาไทย", p: "Tap ไทย to read and hear the guide in Thai. Tap EN to go back.", el: () => $("#lvlang"), pad: 4},
     {t: "Play the day", p: "Press ▶ to watch the whole day go by fast. Close this screen any time: the bar at the bottom brings you back.", el: () => $("#lvplay"), pad: 4, last: true}
   ],
   place: [
-    {t: "Add it to a day", p: "Put this place into My trip. You can move it to another day later.", el: () => $("#add"), pad: 4},
+    {t: "Add it to a day", p: "Put this place into a day of My trip. Not sure yet? Choose Ideas and sort it later.", el: () => $("#add"), pad: 4},
     {t: "How to get there", p: "Trains and buses from where you are, with the times.", el: () => byText("#sheet button", "Directions"), pad: 4, last: true}
   ]
 };
