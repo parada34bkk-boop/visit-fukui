@@ -549,6 +549,70 @@ nav.tabs svg{width:24px;height:24px}
 #livedemo .k2{opacity:1!important;color:#8A6410}
 #livedemo span{opacity:1!important}
 #livedemo .dtag{position:absolute;right:12px;top:12px;background:#E2B54A;color:#3E300B;font-size:11px;font-weight:900;letter-spacing:.1em;padding:3px 8px;border-radius:8px}
+
+/* live guide, simpler: icons carry the meaning, fewer words */
+.lvbar{gap:10px}
+.lvdemo{display:none}
+.lvbtns button{display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0}
+.lvbtns button svg.i{width:19px;height:19px}
+.lvbtns #lvlang{width:auto;padding:0 11px;font-size:13px}
+.lvbtns button.big{width:48px;height:48px;background:var(--action);color:#fff}
+.lvbtns button.big svg.i{width:22px;height:22px}
+.lvk{display:flex;align-items:center;gap:6px}
+.lvk svg.i{width:15px;height:15px;stroke-width:2.6}
+.lvcard .lvph{height:200px}
+.lvcard .lvph .ov{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(20,26,15,.78));color:#fff}
+.lvcard .lvph .ov .lvk,.lvcard .lvph .ov .lvsub{color:rgba(255,255,255,.88)}
+.lvcard .lvph .ov .lvt{color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.3)}
+.lvcard .lvph .cr{top:6px;bottom:auto}
+.lvcard .lvph.nop{height:auto;background:none}.lvcard .lvph.nop img,.lvcard .lvph.nop .cr{display:none}
+.lvcard .lvph.nop .ov{position:static;background:none;color:var(--ink);padding:14px 16px 0}
+.lvcard .lvph.nop .ov .lvt{color:var(--ink);text-shadow:none}.lvcard .lvph.nop .ov .lvk{color:var(--action)}.lvcard .lvph.nop .ov .lvsub{color:var(--muted)}
+.lvtime{display:flex;align-items:center;gap:8px;margin-top:4px}
+.lvtime svg.i{color:var(--action);width:22px;height:22px}
+.lvtime .lvleft{font-size:16px}
+.lvsec{display:flex;gap:12px;align-items:flex-start}
+.lvsec .si{width:36px;height:36px;border-radius:12px;background:#fff;color:var(--action);display:flex;align-items:center;justify-content:center;flex:none}
+.lvsec.buy .si{background:#FCE8E3;color:#C9461F}
+.lvsec .si svg.i{width:20px;height:20px}
+.lvsec > div{flex:1;min-width:0}
+.lvsec.buy{background:none;padding:0}
+.lvcard.nx .lvin{display:flex;gap:14px;align-items:center}
+.lvbig{width:58px;height:58px;border-radius:18px;background:var(--action);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.lvbig svg.i{width:30px;height:30px}
+.lvsub svg.i{width:15px;height:15px;vertical-align:-3px}
+.lvsub b{color:var(--ink)}
+.lvcard.mv .lvk{font-size:12px}
+.lvline{margin:16px 2px 8px}
+.lvline .ends{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.lvline .ends span{display:flex;flex-direction:column;max-width:48%}
+.lvline .ends .to{text-align:right;align-items:flex-end}
+.lvline .ends b{font-size:18px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.lvline .ends i{display:none}
+.lvline .track{position:relative;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#CFC9B6 0 8px,transparent 8px 14px);margin:12px 4px 4px}
+.lvline .track::before,.lvline .track::after{content:"";position:absolute;top:-5px;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--action);box-sizing:border-box}
+.lvline .track::before{left:-6px}.lvline .track::after{right:-6px}
+.lvline .track > i{position:absolute;left:0;top:0;bottom:0;background:var(--action);border-radius:3px;transition:width .2s linear}
+.lvline .veh{position:absolute;right:-18px;top:-15px;width:36px;height:36px;border-radius:50%;background:var(--action);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff,0 3px 8px rgba(0,0,0,.2);z-index:1}
+.lvline .veh svg.i{width:20px;height:20px}
+.lvleft.big{font-size:17px;text-align:center;margin-top:12px}
+.lvhow{display:flex;gap:8px;align-items:flex-start}
+.lvhow svg.i{width:18px;height:18px;flex:none;color:var(--action);margin-top:1px}
+.lvthen{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.lvthen span{font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.lvthen svg.i{width:17px;height:17px;color:var(--action)}
+.lvthen b{color:var(--ink)}
+.lvtl .rows{position:relative}
+.lvtl .rows::before{content:"";position:absolute;left:73px;top:18px;bottom:18px;width:2px;background:#DDD6C4}
+.lvrow{gap:10px;padding:6px 6px}
+.lvrow .dot{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #DDD6C4;display:flex;align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.lvrow .dot svg.i{width:16px;height:16px}
+.lvrow.k-mv .dot{background:var(--action);border-color:var(--action);color:#fff;width:26px;height:26px;margin:0 2px}
+.lvrow.k-mv .ti{font-weight:700;color:var(--muted);font-size:13px}
+.lvrow.k-eat .dot{border-color:#E4582E;color:#C9461F}
+.lvrow.k-bed .dot{border-color:#6B4FA0;color:#6B4FA0}
+.lvrow.cur .dot{box-shadow:0 0 0 4px rgba(76,115,64,.25)}
+.lvrow .nowtag{font-size:10.5px;font-weight:900;color:#fff;background:var(--action);padding:2px 8px;border-radius:9px;text-transform:uppercase;letter-spacing:.06em}
 .lvmode{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.02em;padding:8px 12px;border-radius:12px;margin:0 0 10px}
 .lvmode i{width:9px;height:9px;border-radius:50%;flex:none}
 .lvmode.demo{background:#FFF1CC;color:#6B4E0E;border:1.5px dashed #E2B54A}.lvmode.demo i{background:#E2B54A}
@@ -702,6 +766,13 @@ const ICON = {
   Event:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>',
   X:'<path d="M6 6l12 12M18 6L6 18"/>', Heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
   Bus:'<rect x="5" y="3.5" width="14" height="14" rx="3"/><path d="M5 11h14M8 21v-3.5M16 21v-3.5"/><path d="M8.5 14.5h.01M15.5 14.5h.01"/>',
+  Bed:'<path d="M3 19V9M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="12" r="1.8"/>',
+  Gift:'<rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 10h18M12 10v10M12 10C10 6 6.5 6 6.5 8S10 10 12 10zm0 0c2-4 5.5-4 5.5-2S14 10 12 10z"/>',
+  Book:'<path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z"/><path d="M12 6v13.5"/>',
+  Eye:'<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.8"/>',
+  Bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  Play:'<path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/>', Pause:'<path d="M8.5 5.5v13M15.5 5.5v13"/>',
+  Skip:'<path d="M6 6l8.5 6L6 18zM18 6v12"/>', Reset:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4.5v4h4"/>', Sound:'<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
   Back:'<path d="M15 5l-7 7 7 7"/>', Walk:'<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6 3 3v3M12 15l1-5-3 1-2 3M13 10l2.5 3H18"/>', Route:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M6 17c0-6 12-4 12-10"/>', Spark:'<path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1-5.1-1.9 5.1-1.9z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>', Clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', Train:'<rect x="6" y="3.5" width="12" height="13" rx="3"/><path d="M6 10h12M9 20l1.5-3.5M15 20l-1.5-3.5"/>', Car:'<path d="M5 16l1.5-5h11l1.5 5M4 16h16v3H4zM7 19v1.5M17 19v1.5"/>'
 };
 const ic = (k, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24">${ICON[k] || ICON.Nature}</svg>`;
@@ -1613,16 +1684,18 @@ function lcardHtml(cur, nx){
   const tx = LTXT[live.lang];
   if (!cur){
     if (!nx) return `<div class="lvcard"><div class="lvin"><div class="lvk">Trip done</div><div class="lvt">${live.lang === "th" ? "จบทริปแล้ว เดินทางปลอดภัย" : "That's the trip. Safe travels!"}</div></div></div>`;
-    return `<div class="lvcard"><div class="lvin"><div class="lvk">${tx.next} · Day ${nx.day}</div><div class="lvt">${esc(nx.title)}</div><div class="lvsub">${nx.t} · <span id="lvwait"></span></div></div></div>`;
+    return `<div class="lvcard nx"><div class="lvin"><span class="lvbig">${lstepIc(nx)}</span><div><div class="lvk">${tx.next} · Day ${nx.day}</div><div class="lvt">${esc(nx.title)}</div><div class="lvsub">${ic("Clock")} ${nx.t} · <b id="lvwait"></b></div></div></div></div>`;
   }
   const p = cur.place ? P(cur.place) : null;
   if (cur.k === "move"){
     const m = LMODE[cur.mode] || LMODE.bus, to = LSTEPS.slice(cur.i + 1).find(x => x.place);
     const tp = to ? P(to.place) : null;
-    return `<div class="lvcard"><div class="lvin"><div class="lvk">${tx.onway} · ${m[1]}</div>
-      <div class="lvmove" style="margin-top:8px"><span class="bi">${ic(m[0])}</span><div><div class="lvt" style="font-size:19px">${esc(cur.title)}</div><div class="lvsub">${esc(cur.jp || "")}</div></div></div>
-      <div class="lvsub" style="margin-top:10px">${esc(cur.from)} → <b style="color:var(--ink)">${esc(cur.to)}</b><br>${tx.leaves} ${cur.t} · ${tx.arrives} ${cur.end}</div>${cur.how ? `<div class="lvhow">${esc(cur.how)}</div>` : ""}
-      <div class="lvprog"><i id="lvbar"></i></div><div class="lvleft" id="lvleft"></div>
+    return `<div class="lvcard mv"><div class="lvin"><div class="lvk">${ic(m[0])} ${tx.onway}</div>
+      <div class="lvt">${esc(cur.title)}</div>${cur.jp ? `<div class="lvsub">${esc(cur.jp)}</div>` : ""}
+      <div class="lvline"><div class="ends"><span><i></i><b>${cur.t}</b>${esc(cur.from)}</span><span class="to"><i></i><b>${cur.end}</b>${esc(cur.to)}</span></div>
+        <div class="track"><i id="lvbar"><span class="veh">${ic(m[0])}</span></i></div></div>
+      <div class="lvleft big" id="lvleft"></div>
+      ${cur.how ? `<div class="lvhow">${ic("Walk")}<span>${esc(cur.how)}</span></div>` : ""}
       <div class="lvacts">${tp ? `<a class="pri" href="${gmapsUrl(tp)}" target="_blank" rel="noopener">${ic("Route")} ${tx.dir}</a>` : ""}${cur.mode === "bus" ? `<a href="${BUS_INFO}" target="_blank" rel="noopener">${ic("Clock")} ${live.lang === "th" ? "เวลารถจริง" : "Real bus times"} ↗</a>` : ""}</div></div></div>`;
   }
   const story = cur.story && STORIES[cur.story], st0 = story && story[live.lang];
@@ -1630,29 +1703,38 @@ function lcardHtml(cur, nx){
   const st = st0 || (p && cur.k === "stop" && !/^Start at/.test(cur.title) ? {hook: p.why, see: [p.access ? `${live.lang === "th" ? "วิธีมา" : "Getting here"}: ${p.how || p.access}${p.time ? " · " + p.time : ""}` : null, ...actsAt(p.id).slice(0, 2).map(a => a.name)].filter(Boolean), buy: [...(sv ? sv.map(x => x.name) : []), ...fd.map(f => f.name)].slice(0, 3), tip: p.anote || (carOnly(p) ? "Hard to reach without a car." : "")} : null);
   const src = p ? photoSrcs(p)[0] : null;
   const kick = cur.k === "meal" ? (live.lang === "th" ? "มื้ออาหาร" : "Meal") : cur.k === "sleep" ? (live.lang === "th" ? "ที่พัก" : "Tonight") : tx.now;
-  return `<div class="lvcard">${src && cur.k === "stop" ? `<div class="lvph"><img src="${src}" alt="" onerror="this.parentNode.style.display='none'"><span class="cr">${PHOTO_CREDIT}</span></div>` : ""}<div class="lvin">
-    <div class="lvk">${kick} · Day ${cur.day}</div><div class="lvt">${esc(cur.title)}</div>${!st0 && st ? "" : ""}${p ? `<div class="lvsub">${esc(p.area)}</div>` : ""}
-    <div class="lvprog"><i id="lvbar"></i></div><div class="lvleft" id="lvleft"></div>
-    ${st ? `<div class="lvsec"><h4>${tx.s30}</h4><p>${esc(st.hook)}</p></div>
-      ${st.see.length ? `<div class="lvsec"><h4>${tx.see}</h4><ul>${st.see.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
-      ${st.buy.length ? `<div class="lvsec buy"><h4>🎁 ${tx.buy}</h4><ul>${st.buy.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
-      ${st.tip ? `<div class="lvsec"><h4>💡 ${tx.tip}</h4><p>${esc(st.tip)}</p></div>` : ""}` : cur.note ? `<div class="lvsec"><p>${esc(cur.note)}</p></div>` : ""}
+  const head = `<div class="lvk">${lstepIc(cur)} ${kick} · Day ${cur.day}</div><div class="lvt">${esc(cur.title)}</div>${p ? `<div class="lvsub">${esc(p.area)}</div>` : ""}`;
+  return `<div class="lvcard">${src && cur.k === "stop" ? `<div class="lvph"><img src="${src}" alt="" onerror="this.parentNode.classList.add('nop')"><div class="ov">${head}</div><span class="cr">${PHOTO_CREDIT}</span></div>` : ""}<div class="lvin">
+    ${src && cur.k === "stop" ? "" : head}
+    <div class="lvtime">${ic("Clock")}<div class="lvleft" id="lvleft"></div></div><div class="lvprog"><i id="lvbar"></i></div>
+    ${st ? `<div class="lvsec"><span class="si">${ic("Book")}</span><div><h4>${tx.s30}</h4><p>${esc(st.hook)}</p></div></div>
+      ${st.see.length ? `<div class="lvsec"><span class="si">${ic("Eye")}</span><div><h4>${tx.see}</h4><ul>${st.see.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>` : ""}
+      ${st.buy.length ? `<div class="lvsec buy"><span class="si">${ic("Gift")}</span><div><h4>${tx.buy}</h4><ul>${st.buy.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>` : ""}
+      ${st.tip ? `<div class="lvsec"><span class="si">${ic("Bulb")}</span><div><h4>${tx.tip}</h4><p>${esc(st.tip)}</p></div></div>` : ""}` : cur.note ? `<div class="lvsec"><span class="si">${lstepIc(cur)}</span><div><p>${esc(cur.note)}</p></div></div>` : ""}
     ${(() => { const nxp = LSTEPS.slice(cur.i + 1).find(x => x.place && x.place !== cur.place); const np = nxp ? P(nxp.place) : null;
-      return `<div class="lvacts">${st && st0 ? `<button class="pri" id="lvsay">🔊 ${tx.listen}</button>` : ""}${np ? `<a href="${gmapsUrl(np)}" target="_blank" rel="noopener">${ic("Route")} ${live.lang === "th" ? `นำทางไป ${esc(shortName(np))}` : `Directions to ${esc(shortName(np))}`}</a>` : ""}${p ? `<button data-place="${p.id}">${live.lang === "th" ? "ดูสถานที่" : "Place info"}</button>` : ""}</div>`; })()}
+      return `<div class="lvacts">${st && st0 ? `<button class="pri" id="lvsay">${ic("Sound")} ${tx.listen}</button>` : ""}${np ? `<a href="${gmapsUrl(np)}" target="_blank" rel="noopener">${ic("Route")} ${live.lang === "th" ? `นำทางไป ${esc(shortName(np))}` : `Directions to ${esc(shortName(np))}`}</a>` : ""}${p ? `<button data-place="${p.id}">${live.lang === "th" ? "ดูสถานที่" : "Place info"}</button>` : ""}</div>`; })()}
     ${st0 ? `<div class="lvsrc">${tx.src}: ${story.src.map((u, k) => `<a href="${u}" target="_blank" rel="noopener">${k + 1}</a>`).join(" · ")}</div>` : ""}
   </div></div>`;
 }
 function lthen(cur, nx){
   const after = cur ? LSTEPS[cur.i + 1] : null;
-  return after && cur ? `<div class="lvthen">${L("then")}: ${after.t} · ${esc(after.title)}</div>` : "";
+  return after && cur ? `<div class="lvthen"><span>${L("then")}</span>${lstepIc(after)}<b>${after.t}</b> ${esc(after.title)}</div>` : "";
+}
+function lstepIc(st){
+  if (!st) return ic("Clock");
+  if (st.k === "move") return ic((LMODE[st.mode] || LMODE.bus)[0]);
+  if (st.k === "meal") return ic("Food");
+  if (st.k === "sleep" || /^Sleep/i.test(st.title)) return ic("Bed");
+  const p = st.place ? P(st.place) : null;
+  return ic(p ? p.type : "Spark");
 }
 function ltlHtml(){
   const d = lday(Math.max(live.t, LSTEPS[0].a)), cur = lnow();
-  return `<div class="lvtl"><h3>Day ${d} · ${live.lang === "th" ? "ทั้งวัน" : "the whole day"}</h3>${LSTEPS.filter(st => st.day === d).map(st => {
+  return `<div class="lvtl"><h3>Day ${d} · ${live.lang === "th" ? "ทั้งวัน" : "the whole day"}</h3><div class="rows">${LSTEPS.filter(st => st.day === d).map(st => {
     const cls = cur && cur.i === st.i ? "cur" : st.b <= live.t ? "past" : "";
-    const md = st.k === "move" ? (LMODE[st.mode] || LMODE.bus)[1] : st.k === "meal" ? "EAT" : st.k === "stop" && !st.nolabel ? "SEE" : "";
-    return `<button class="lvrow ${cls}" data-jump="${st.i}"><span class="tm">${st.t}</span><span class="ti">${esc(st.title)}</span><span class="md">${md}</span></button>`;
-  }).join("")}</div>`;
+    const kind = st.k === "move" ? "mv" : st.k === "meal" ? "eat" : st.k === "sleep" || /^Sleep/i.test(st.title) ? "bed" : "see";
+    return `<button class="lvrow ${cls} k-${kind}" data-jump="${st.i}"><span class="tm">${st.t}</span><span class="dot">${lstepIc(st)}</span><span class="ti">${esc(st.title)}</span>${cls === "cur" ? `<span class="nowtag">${live.lang === "th" ? "ตอนนี้" : "Now"}</span>` : ""}</button>`;
+  }).join("")}</div></div>`;
 }
 function liveTick(full){
   const box = $("#lv"); if (!box){ stopLive(); return; }
@@ -1669,12 +1751,12 @@ function liveTick(full){
     const say = $("#lvsay");
     if (say) say.onclick = () => {
       try {
-        if (live.speaking){ speechSynthesis.cancel(); live.speaking = false; say.innerHTML = `🔊 ${L("listen")}`; return; }
+        if (live.speaking){ speechSynthesis.cancel(); live.speaking = false; say.innerHTML = `${ic("Sound")} ${L("listen")}`; return; }
         const st = STORIES[cur.story][live.lang];
         const u = new SpeechSynthesisUtterance(`${cur.title}. ${st.hook}`);
         u.lang = live.lang === "th" ? "th-TH" : "en-US"; u.rate = live.lang === "th" ? 1 : .98;
-        u.onend = () => { live.speaking = false; const b = $("#lvsay"); if (b) b.innerHTML = `🔊 ${L("listen")}`; };
-        speechSynthesis.cancel(); speechSynthesis.speak(u); live.speaking = true; say.innerHTML = `⏹ ${L("stop")}`;
+        u.onend = () => { live.speaking = false; const b = $("#lvsay"); if (b) b.innerHTML = `${ic("Sound")} ${L("listen")}`; };
+        speechSynthesis.cancel(); speechSynthesis.speak(u); live.speaking = true; say.innerHTML = `${ic("Pause")} ${L("stop")}`;
       } catch (e) { toast("Voice is not available on this phone"); }
     };
     const d = lday(live.t);
@@ -1689,7 +1771,7 @@ function liveTick(full){
     left.textContent = cur.k === "move" ? (live.lang === "th" ? `ถึงใน ${lmin(w)}` : `Arriving in ${lmin(w)}`) : cur.k === "sleep" || cur.k === "end" ? "" : (live.lang === "th" ? `${L("leave")} ${cur.end} · ${L("left")} ${lmin(w)}` : `${L("leave")} ${cur.end} · ${lmin(w)} ${L("left")}`);
   }
   const wt = $("#lvwait"); if (wt && nx) wt.textContent = `${L("inm")} ${lmin(nx.a - live.t)}`;
-  const pl = $("#lvplay"); if (pl){ pl.textContent = live.run ? "⏸" : "▶"; pl.classList.toggle("on", live.run); }
+  const pl = $("#lvplay"); if (pl){ const w = live.run ? "Pause" : "Play"; if (pl.dataset.ic !== w){ pl.innerHTML = ic(w); pl.dataset.ic = w; } pl.classList.toggle("on", live.run); }
   if (!nx && !cur && live.run){ stopLive(); liveTick(); }
 }
 function lskip(){
@@ -1713,7 +1795,7 @@ const VIEWS = {
       : live.real ? (live.lang === "th" ? "ใช้เวลาจริงของมือถือ · กด ▶ เพื่อดูตัวอย่างทั้งวัน" : "Using your phone's clock · press ▶ to preview the whole day") : (live.lang === "th" ? "โหมดดูตัวอย่าง · กด 🕒 เพื่อกลับมาใช้เวลาจริง" : "Preview · press 🕒 to go back to real time");
     return {title: live.src === "mine" ? myTrip.name : "Demo: " + LIVE.name, snap: "full",
       body: `<div id="lv"><div class="lvmode ${lvMode()[0]}"><i></i>${esc(lvMode()[1])}</div><div class="lvbar"><div class="lvclock" id="lvclk"></div>
-        <div class="lvbtns">${live.src === "mine" ? `<button id="lvreal" aria-label="Use real time">🕒</button>` : ""}<button id="lvplay" aria-label="Simulate the day">▶</button><button id="lvskip" aria-label="Jump to the next moment">⏭</button><button id="lvlang">${live.lang === "th" ? "EN" : "ไทย"}</button><button id="lvreset" aria-label="Start again">↺</button></div>
+        <div class="lvbtns">${live.src === "mine" ? `<button id="lvreal" aria-label="Use real time">🕒</button>` : ""}<button id="lvplay" class="big" aria-label="Simulate the day">${ic("Play")}</button><button id="lvskip" aria-label="Jump to the next moment">${ic("Skip")}</button><button id="lvlang">${live.lang === "th" ? "EN" : "ไทย"}</button><button id="lvreset" aria-label="Start again">${ic("Reset")}</button></div>
         <div class="lvdemo">${note()}</div></div>
         <div id="lvalert"></div><div id="lvcard"></div><div id="lvtl"></div></div>`,
       bind(){
