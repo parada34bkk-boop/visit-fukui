@@ -366,7 +366,7 @@ h3{font-size:15px;font-weight:900;margin:18px 0 8px}
 .teaser .go{flex:none;height:46px;padding:0 20px;border-radius:23px;background:var(--action);color:#fff;font-weight:900;font-size:15px;display:flex;align-items:center;text-decoration:none}
 .empty{padding:20px 4px;text-align:center;color:var(--muted);font-weight:700}
 
-nav.tabs{position:absolute;z-index:8;left:0;right:0;bottom:0;height:calc(var(--nav) + var(--safe-b));padding-bottom:var(--safe-b);background:var(--card);box-shadow:0 -4px 20px rgba(38,54,31,.08);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav.tabs{position:absolute;z-index:8;left:0;right:0;bottom:0;height:calc(var(--nav) + var(--safe-b));padding-bottom:var(--safe-b);background:var(--card);box-shadow:0 -4px 20px rgba(38,54,31,.08);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 nav.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;color:#7C918B}
 nav.tabs button[aria-selected="true"]{color:var(--action);font-weight:900}
 nav.tabs .tico{position:relative;display:flex}
@@ -667,6 +667,88 @@ body.pins-in .pin .l,body.pins-in .stn{animation:pinFade .35s ease calc(var(--pd
 @keyframes pinFade{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){body.pins-in .pin .c,body.pins-in .pin .l,body.pins-in .stn{animation:none}}
 
+
+
+/* Trips hub */
+.hubh{margin:18px 0 2px}
+.mtc{display:block;width:100%;text-align:left;padding:14px;border-radius:20px;background:linear-gradient(135deg,#4C7340,#26361F);color:#fff;box-shadow:var(--shadow);cursor:pointer;margin:2px 0 6px}
+.mtc .mtt .k2{display:block;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
+.mtc .mtt b{display:block;font-size:20px;font-weight:900;margin:2px 0}
+.mtc .mtt span{font-size:13px;font-weight:700;opacity:.9}
+.mstrip{display:flex;gap:6px;margin:12px 0 12px}
+.mph{position:relative;width:52px;height:52px;border-radius:14px;overflow:hidden;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:none}
+.mph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mph.noimg img{display:none}.mph svg.i{width:22px;height:22px;stroke:#fff}
+.mph.more{font-weight:900;font-size:15px}
+.mbtns{display:flex;align-items:center;gap:10px}
+.mbtns .pri{display:flex;align-items:center;gap:6px;height:40px;padding:0 16px;border-radius:20px;background:#fff;color:#26361F;font:900 14px var(--font)}
+.mbtns .pri svg.i{width:16px;height:16px}
+.mbtns .open{margin-left:auto;font-weight:900;font-size:14px;opacity:.95}
+.mtc.empty{display:flex;gap:12px;align-items:flex-start;background:var(--soft);color:var(--ink);box-shadow:none;border:1.5px dashed #D6CFBC;cursor:default}
+.mtc.empty .mtdino{width:56px;flex:none}.mtc.empty .mtdino svg{width:100%;height:auto}
+.mtc.empty p{margin:2px 0 8px;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.45}
+.ghost.sm{height:36px;width:auto;padding:0 14px;font-size:13px;margin:0}
+/* Discover feed */
+.dsec{margin:4px 0 18px}
+.dh{display:flex;align-items:baseline;gap:8px;margin:6px 2px 8px}
+.dh b{font-size:17px;font-weight:900}
+.dh .more{margin-left:auto;font:900 13px var(--font);color:var(--action)}
+.dh .src{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--muted)}
+.ccard{display:flex;flex-direction:column;text-align:left;border-radius:18px;overflow:hidden;background:var(--soft);width:100%}
+.ccard .cimg{display:block;height:120px;background:#DCE5C6;position:relative}
+.ccard .cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.ccard .cimg.noimg img{display:none}
+.ccard .ctx{display:flex;flex-direction:column;gap:3px;padding:10px 12px 12px}
+.ccard .k{font-size:10.5px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#C9461F}
+.ccard b{font-size:15.5px;font-weight:900;line-height:1.25}
+.ccard .ctx > span:last-child{font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.4}
+.ccard.big .cimg{height:190px}.ccard.big b{font-size:21px}
+.crow{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:10px -16px 0;padding:0 16px 4px;scrollbar-width:none}
+.crow::-webkit-scrollbar{display:none}
+.crow .ccard{flex:0 0 66%;scroll-snap-align:start}
+.wcard{display:flex;align-items:center;gap:12px;padding:8px;border-radius:14px;text-decoration:none;color:var(--ink)}
+.wcard + .wcard{border-top:1px solid #EEE9DC}
+.wimg{position:relative;width:54px;height:54px;border-radius:12px;overflow:hidden;background:#DCE5C6;flex:none}
+.wimg img{width:100%;height:100%;object-fit:cover}.wimg.noimg img{display:none}
+.wtx{flex:1;min-width:0}.wtx b{display:block;font-size:14.5px;font-weight:900}.wtx span{font-size:12.5px;font-weight:700;color:var(--muted)}
+.wcard .go{font-weight:900;color:var(--muted)}
+/* a column page */
+.col .chero{margin:0 -16px 12px;height:210px}.col .chero img{width:100%;height:100%;object-fit:cover}
+.col .k{font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;color:#C9461F}
+.col h1{font-size:26px;line-height:1.15;margin:4px 0 6px}
+.col .dek{font-size:15.5px;font-weight:700;color:var(--muted);line-height:1.5;margin:0 0 6px}
+.cst{border-top:1px solid #EEE9DC;padding:14px 0 4px}
+.cph{position:relative;display:block;width:100%;height:170px;border-radius:16px;overflow:hidden;background:#DCE5C6}
+.cph img{width:100%;height:100%;object-fit:cover}.cph.noimg img{display:none}
+.cph .n{position:absolute;left:10px;top:10px;width:28px;height:28px;border-radius:50%;background:#fff;color:var(--ink);font-weight:900;display:flex;align-items:center;justify-content:center}
+.cst h2{margin:10px 0 0;font-size:19px}.cst h2 .linkbtn{font:inherit;color:var(--ink);padding:0;text-decoration:none}
+.cst .meta2{margin:2px 0 6px;font-size:12.5px;font-weight:800;color:var(--muted)}
+.cst p{font-size:15px;line-height:1.6;margin:0 0 6px}
+
+/* now-playing bar for the trip guide, above the tabs on every screen */
+.lvmini{position:absolute;z-index:9;left:10px;right:10px;bottom:calc(var(--nav) + var(--safe-b) + 8px);display:flex;align-items:center;gap:4px;padding:6px 6px 6px 8px;border-radius:18px;background:#26361F;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:lvMiniIn .35s cubic-bezier(.3,1.4,.5,1)}
+.lvmini[hidden]{display:none}
+@keyframes lvMiniIn{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}
+.lvmini .mgo{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;color:inherit}
+.lvmini .mi{position:relative;width:40px;height:40px;border-radius:12px;background:var(--k-see);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.lvmini.t-mv .mi{background:var(--k-mv)}.lvmini.t-eat .mi{background:var(--k-eat)}.lvmini.t-bed .mi{background:var(--k-bed)}
+.lvmini .mi svg.i{width:21px;height:21px;stroke:#fff}
+.lvmini .mi .lpic{position:absolute;inset:0}
+.lvmini .mt{flex:1;min-width:0}
+.lvmini small{display:block;font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.lvmini b{display:block;font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvmini .mch{font-size:22px;font-weight:900;opacity:.7;padding:0 4px}
+.lvmini .mx{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;opacity:.7}
+.lvmini .mx svg.i{width:18px;height:18px}
+body.lvmini-on #sbody{padding-bottom:84px}
+body.lvmini-on .teaser{visibility:hidden}
+body.lvmini-on #loc{translate:0 -62px}
+/* running late / leaving early */
+.lvadj{display:flex;gap:8px;margin-top:12px}
+.lvadj button{flex:1;height:44px;border-radius:22px;font:900 14px var(--font);display:flex;align-items:center;justify-content:center;gap:6px}
+.lvadj .done{background:var(--action);color:#fff}
+.lvcard.t-eat .lvadj .done{background:var(--k-eat)}.lvcard.t-mv .lvadj .done{background:var(--k-mv)}
+.lvadj .more{background:#fff;color:var(--ink);border:1.5px solid #E6E0CF;flex:0 0 auto;padding:0 16px}
 /* how-to tour: the dinosaur points at the real buttons, one at a time */
 #tour{position:fixed;inset:0;z-index:60}
 #tour[hidden]{display:none}
@@ -765,11 +847,11 @@ body.pins-in .pin .l,body.pins-in .stn{animation:pinFade .35s ease calc(var(--pd
 <div class="toast" id="toast" role="status"></div>
 <div class="driver" id="driverc" hidden role="dialog" aria-label="Show this to a taxi driver"></div>
 
+<div class="lvmini" id="lvmini" hidden><button class="mgo" id="lvminigo"><span class="mi" id="lvmini-i"></span><span class="mt"><small id="lvmini-s"></small><b id="lvmini-b"></b></span><span class="mch">›</span></button><button class="mx" id="lvminix" aria-label="End the trip guide"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <nav class="tabs" role="tablist" aria-label="Main">
   <button role="tab" data-tab="explore" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Explore</button>
-  <button role="tab" data-tab="trips" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><path d="M6 19c0-6 12-4 12-10"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></svg>Trips</button>
-  <button role="tab" data-tab="mytrip" aria-selected="false"><span class="tico"><svg class="i" viewBox="0 0 24 24"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z"/></svg><i class="tbadge" id="tbadge" hidden></i></span>My trip</button>
-  <button role="tab" data-tab="now" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Seasonal</button>
+  <button role="tab" data-tab="now" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Discover</button>
+  <button role="tab" data-tab="trips" aria-selected="false"><span class="tico"><svg class="i" viewBox="0 0 24 24"><path d="M6 19c0-6 12-4 12-10"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/></svg><i class="tbadge" id="tbadge" hidden></i></span>Trips</button>
 </nav>
 
 <script>
@@ -1145,7 +1227,7 @@ function showRoute(ids, label, fit){
 const sheet = $("#sheet");
 sheet.innerHTML = `<div class="grabber" id="grabber" aria-hidden="true"><div class="grab"></div></div><div class="shead" id="shead"></div><div class="sbody" id="sbody"></div><div class="sfoot" id="sfoot"></div>`;
 let snap = "closed";
-const stacks = {explore: [], trips: [{v: "trips"}], mytrip: [{v: "mytrip"}], now: [{v: "now"}]};
+const stacks = {explore: [], trips: [{v: "trips"}], now: [{v: "discover"}]};
 const rootDepth = t => t === "explore" ? 0 : 1;
 const topView = () => { const s = stacks[tab]; return s[s.length - 1] || null; };
 const navH = () => $("nav.tabs").offsetHeight;
@@ -1270,8 +1352,8 @@ function drawBuses(st){
   map.addLayer({id: "bus", type: "line", source: "bus", layout: {"line-cap": "round"}, paint: {"line-color": "#2E6FA8", "line-width": ["case", ["get", "tour"], 2, 3], "line-opacity": ["case", ["get", "tour"], .45, .85]}});
 }
 function openMyTrip(){
-  stacks.mytrip = [{v: "mytrip"}];
-  if (tab === "mytrip") render(); else setTab("mytrip");
+  stacks.trips = [{v: "trips"}, {v: "mytrip"}];
+  if (tab === "trips") render(); else setTab("trips");
 }
 function updateBadge(){
   const b = $("#tbadge"); if (!b) return;
@@ -1648,7 +1730,7 @@ function timeline(plan, {edit = false, day = null} = {}){
 const hm = x => { const [h, m] = x.split(":").map(Number); return h * 60 + m; };
 const lfin = st => st.map((x, i) => ({...x, i, a: (x.day - 1) * 1440 + hm(x.t), b: (x.day - 1) * 1440 + hm(x.end)}));
 let LSTEPS = typeof LIVE !== "undefined" ? lfin(LIVE.steps) : [];
-const live = {t: LSTEPS.length ? LSTEPS[0].a - 10 : 0, lang: "en", run: false, timer: null, key: null, day: 1, speaking: false, src: "demo", real: false};
+const live = {t: LSTEPS.length ? LSTEPS[0].a - 10 : 0, lang: "en", run: false, timer: null, key: null, day: 1, speaking: false, src: null, real: false};
 /* your own trip as live steps, from the same planner that sets the times in My trip */
 function mySteps(){
   if (!myTrip) return [];
@@ -1726,6 +1808,7 @@ function lcardHtml(cur, nx){
       <div class="lvline"><div class="ends"><span><i></i><b>${cur.t}</b>${esc(cur.from)}</span><span class="to"><i></i><b>${cur.end}</b>${esc(cur.to)}</span></div>
         <div class="track"><i id="lvbar"><span class="veh">${ic(m[0])}</span></i></div></div>
       <div class="lvleft big" id="lvleft"></div>
+      <div class="lvadj"><button class="more" id="lvmore" style="flex:1">${live.lang === "th" ? "รถช้า +15 นาที" : "Running late · +15 min"}</button></div>
       ${cur.how ? `<div class="lvhow">${ic("Walk")}<span>${esc(cur.how)}</span></div>` : ""}
       <div class="lvacts">${tp ? `<a class="pri" href="${gmapsUrl(tp)}" target="_blank" rel="noopener">${ic("Route")} ${tx.dir}</a>` : ""}${cur.mode === "bus" ? `<a href="${BUS_INFO}" target="_blank" rel="noopener">${ic("Clock")} ${live.lang === "th" ? "เวลารถจริง" : "Real bus times"} ↗</a>` : ""}</div></div></div>`;
   }
@@ -1738,7 +1821,7 @@ function lcardHtml(cur, nx){
   const tk = cur.k === "meal" ? "eat" : cur.k === "sleep" || /^Sleep/i.test(cur.title) ? "bed" : "see";
   return `<div class="lvcard t-${tk}">${src && cur.k === "stop" ? `<div class="lvph"><img src="${src}" alt="" onerror="this.parentNode.classList.add('nop')"><div class="ov">${head}</div><span class="cr">${PHOTO_CREDIT}</span></div>` : ""}<div class="lvin">
     ${src && cur.k === "stop" ? "" : head}
-    <div class="lvtime">${ic("Clock")}<div class="lvleft" id="lvleft"></div></div><div class="lvprog"><i id="lvbar"></i></div><!--det-->
+    <div class="lvtime">${ic("Clock")}<div class="lvleft" id="lvleft"></div></div><div class="lvprog"><i id="lvbar"></i></div>${cur.k === "stop" || cur.k === "meal" ? `<div class="lvadj"><button class="done" id="lvdone">✓ ${live.lang === "th" ? "เสร็จแล้ว ไปต่อ" : "Done, next"}</button><button class="more" id="lvmore">+15 min</button></div>` : ""}<!--det-->
     ${st ? `<div class="lvsec"><span class="si">${ic("Book")}</span><div><h4>${tx.s30}</h4><p>${esc(st.hook)}</p></div></div>
       ${st.see.length ? `<div class="lvsec"><span class="si">${ic("Eye")}</span><div><h4>${tx.see}</h4><ul>${st.see.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>` : ""}
       ${st.buy.length ? `<div class="lvsec buy"><span class="si">${ic("Gift")}</span><div><h4>${tx.buy}</h4><ul>${st.buy.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>` : ""}
@@ -1790,6 +1873,8 @@ function liveTick(full){
     $("#lvtl").innerHTML = ltlHtml();
     box.querySelectorAll("[data-place]").forEach(b => b.onclick = () => { stopLive(); openPlace(b.dataset.place); });
     box.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { if (live.real){ stopLive(); live.real = false; const n = $(".lvdemo"); if (n) n.textContent = live.lang === "th" ? "โหมดดูตัวอย่าง · กด 🕒 เพื่อกลับมาใช้เวลาจริง" : "Preview · press 🕒 to go back to real time"; lvMode(); } live.t = LSTEPS[+b.dataset.jump].a; liveTick(true); });
+    const dn = $("#lvdone"); if (dn) dn.onclick = () => lmove("done");
+    const mo = $("#lvmore"); if (mo) mo.onclick = () => lmove("more");
     const say = $("#lvsay");
     if (say) say.onclick = () => {
       try {
@@ -1815,6 +1900,20 @@ function liveTick(full){
   const wt = $("#lvwait"); if (wt && nx) wt.textContent = `${L("inm")} ${lmin(nx.a - live.t)}`;
   const pl = $("#lvplay"); if (pl){ const w = live.run ? "Pause" : "Play"; if (pl.dataset.ic !== w){ pl.innerHTML = ic(w); pl.dataset.ic = w; } pl.classList.toggle("on", live.run); }
   if (!nx && !cur && live.run){ stopLive(); liveTick(); }
+}
+/* the plan follows you: finishing early or staying longer moves the rest of today */
+function lshift(after, d){
+  const day = LSTEPS[after].day;
+  LSTEPS.forEach(st => { if (st.i > after && st.day === day){ st.a += d; st.b += d; st.t = lclock(st.a); st.end = lclock(st.b); } });
+}
+function lmove(how){
+  const cur = lnow(); if (!cur) return;
+  const d = how === "done" ? Math.round(live.t - cur.b) : 15;
+  cur.b += d; cur.end = lclock(cur.b);
+  if (how === "done") cur.b = Math.max(cur.a + .5, live.t);
+  lshift(cur.i, d);
+  live.key = null; liveTick(true); updateMini();
+  if (d) toast(live.lang === "th" ? `เลื่อนแผนที่เหลือของวันนี้ ${d > 0 ? "+" : ""}${d} นาที` : `The rest of today moved ${d > 0 ? "+" : "−"}${Math.abs(d)} min`);
 }
 function lskip(){
   const ev = [];
@@ -1947,8 +2046,8 @@ const VIEWS = {
     if (!exact.length && !extra.length){ extra = all.filter(x => isCar(x.t) === tf.car); extraTitle = "Closest matches"; }
     const pr = tripProgress(), nx = nextStop();
     return {title: "Trips", snap: "full",
-      body: `${myTrip ? `<button class="tcard mine" id="mine"><span class="k2">Your trip</span><b>${esc(myTrip.name)}</b><span>${myTrip.days.length} day${myTrip.days.length > 1 ? "s" : ""} · ${pr.done} of ${pr.total} stops done${nx && nx.p ? ` · Next: ${esc(shortName(nx.p))}` : ""}</span></button>` : ""}${typeof LIVE !== "undefined" ? `<button class="lvfeat" id="livedemo"><span class="dtag">DEMO</span><span class="k2">Try the Live guide · sample trip</span><b>${esc(LIVE.name)}</b><span>${esc(LIVE.sub)}. Not your trip: time runs fast so you can see what the guide does.</span></button>` : ""}
-        <p class="sub" style="margin-top:4px">${myTrip ? "Or pick another trip" : "Pick your days and how you'll get around"}</p>
+      body: `${myTripCard(pr, nx)}<h3 class="hubh">Ready-made trips</h3>${typeof LIVE !== "undefined" ? `<button class="lvfeat" id="livedemo"><span class="dtag">DEMO</span><span class="k2">Try the Live guide · sample trip</span><b>${esc(LIVE.name)}</b><span>${esc(LIVE.sub)}. Not your trip: time runs fast so you can see what the guide does.</span></button>` : ""}
+        <p class="sub" style="margin-top:4px">Pick your days and how you'll get around</p>
         ${seg("days", [["1", "1 day"], ["2", "2 days"], ["3", "3+ days"]], tf.days)}
         ${seg("car", [["0", "No car"], ["1", "Rental car"]], tf.car ? "1" : "0")}
         ${exact.map(tripCard).join("")}
@@ -1958,6 +2057,8 @@ const VIEWS = {
         sheet.querySelectorAll("[data-days]").forEach(b => b.onclick = () => { tf.days = b.dataset.days; saveTf(); render({keepScroll: true, keepRoute: true}); });
         sheet.querySelectorAll("[data-car]").forEach(b => b.onclick = () => { tf.car = b.dataset.car === "1"; saveTf(); render({keepScroll: true, keepRoute: true}); });
         const mine = $("#mine"); if (mine) mine.onclick = openMyTrip;
+        const mg = $("#mtgo"); if (mg) mg.onclick = e => { e.stopPropagation(); stacks.trips = [{v: "trips"}, {v: "mytrip"}]; startLive("mine"); };
+        const mm = $("#mtmap"); if (mm) mm.onclick = () => setTab("explore");
         const ld = $("#livedemo"); if (ld) ld.onclick = () => startLive("demo");
         $("#scratch").onclick = () => {
           if (hasStops() && !confirm("Start a new trip? Your current days will be cleared. Your ideas stay.")) return;
@@ -1988,7 +2089,7 @@ const VIEWS = {
       bind(v){
         sheet.querySelectorAll("[data-day]").forEach(b => b.onclick = () => { v.day = +b.dataset.day; render(); });
         $("#usetrip").onclick = () => {
-          if (mine){ if (tab === "mytrip") back(); else openMyTrip(); return; }
+          if (mine){ openMyTrip(); return; }
           if (hasStops() && !confirm(`Use "${tr.name}"? Your current days will be replaced. Your ideas stay.`)) return;
           const sk = newTripFrom(v.i);
           if (tab === "trips") stacks.trips = [{v: "trips"}];
@@ -2000,7 +2101,7 @@ const VIEWS = {
     if (!myTrip) return {title: "My trip", snap: "half",
       body: `<div class="empty-trip"><p>Nothing here yet. Tap <b>Add to trip</b> on the places you like, in any order. The app then plans the route and the times for you. Or start from a ready-made trip.</p>
         <button class="cta" id="gotrips">Browse ready-made trips</button><button class="ghost" id="ownt">Start my own trip</button></div>`,
-      bind(){ $("#gotrips").onclick = () => setTab("trips"); $("#ownt").onclick = () => { ensureTrip(); persist(); render(); }; }};
+      bind(){ $("#gotrips").onclick = () => { stacks.trips = [{v: "trips"}]; render(); }; $("#ownt").onclick = () => { ensureTrip(); persist(); render(); }; }};
     if (!myTrip.ideas) myTrip.ideas = [];
     myTrip.done = myTrip.done || [];
     if (myDay >= myTrip.days.length) myDay = 0;
@@ -2054,7 +2155,7 @@ const VIEWS = {
         sheet.querySelectorAll("[data-put]").forEach(b => b.onclick = () => { const id = b.dataset.put; placeIn(id, myDay); render({keepScroll: true}); toast(`Moved to Day ${myDay + 1}`); });
         sheet.querySelectorAll("[data-unidea]").forEach(b => b.onclick = () => { const id = b.dataset.unidea; placeIn(id, null); render({keepScroll: true}); toast("Removed from ideas", "Undo", () => { placeIn(id, "idea"); render({keepScroll: true}); }); });
         const og = $("#orig"); if (og) og.onclick = () => push({v: "trip", i: myTrip.from, day: Math.min(myDay + 1, [...new Set(TRIPS[myTrip.from].stops.map(s => s.day))].length)});
-        const cl = $("#clear"); if (cl) cl.onclick = () => { if (!confirm("Delete this trip and its ideas?")) return; myTrip = null; persist(); stacks.mytrip = [{v: "mytrip"}]; render(); updateTeaser(); toast("Trip deleted"); };
+        const cl = $("#clear"); if (cl) cl.onclick = () => { if (!confirm("Delete this trip and its ideas?")) return; myTrip = null; persist(); stacks.trips = [{v: "trips"}]; render(); updateTeaser(); toast("Trip deleted"); };
       }};
   },
   plan(t){
@@ -2128,6 +2229,37 @@ const VIEWS = {
           openMyTrip(); updateTeaser(); toast("This is your trip now");
         };
       }};
+  },
+  discover(){
+    const now = EVENTS.filter(isNow).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]), hero = now.find(e => e.img) || now[0];
+    const cols = COLUMN_PICKS.map(columnOf).filter(c => c.ids.length);
+    const web = PLACES.filter(p => p.df && p.tier === "Must").slice(0, 6);
+    return {title: "Discover", snap: "full",
+      body: `${hero ? `<div class="dsec"><div class="dh"><b>${MONTH_LONG[thisMonth - 1]} in Fukui</b><button class="more" id="seeall">All this season ›</button></div>
+          <${hero.place ? `button data-place="${hero.place}"` : "div"} class="hero">${hero.img ? `<img src="${hero.img}" alt="">` : ""}<span class="htx"><span class="k">Now · ${esc(hero.tier)}</span><b>${esc(hero.name)}</b><span>${esc(hero.when)} · ${esc(hero.where)}</span></span></${hero.place ? "button" : "div"}></div>` : ""}
+        <div class="dsec"><div class="dh"><b>Read before you go</b></div>${cols.length ? colCard(cols[0], true) : ""}<div class="crow">${cols.slice(1).map(c => colCard(c)).join("")}</div></div>
+        ${web.length ? `<div class="dsec"><div class="dh"><b>On DISCOVER FUKUI</b><span class="src">Official tourism site</span></div>${web.map(p => `<a class="wcard" href="${esc(p.df)}" target="_blank" rel="noopener"><span class="wimg">${thumbOf(p.id)}</span><span class="wtx"><b>${esc(shortName(p))}</b><span>${esc(p.area)} · photos and details</span></span><span class="go">↗</span></a>`).join("")}</div>` : ""}
+        <p class="note">Columns are put together from the trips and places in this app. "On DISCOVER FUKUI" opens the official site.</p>`,
+      bind(){
+        const sa = $("#seeall"); if (sa) sa.onclick = () => push({v: "now"});
+        sheet.querySelectorAll("[data-col]").forEach(b => b.onclick = () => push({v: "column", id: b.dataset.col}));
+      }};
+  },
+  column(t){
+    const c = COLUMN_PICKS.find(x => x.id === t.id), col = c ? columnOf(c) : null;
+    if (!col) return {title: "Discover", body: `<div class="empty">This column is gone.</div>`};
+    const cover = colCover(col);
+    const story = id => typeof STORIES !== "undefined" && STORIES[id] && STORIES[id].en;
+    return {title: "Discover", snap: "full",
+      body: `<article class="col">
+        <span class="k">${esc(col.kick)} · ${col.mins} min read</span><h1>${esc(col.title)}</h1><p class="dek">${esc(col.dek)}</p>
+        ${col.ids.map((id, k) => { const p = P(id); if (!p) return ""; const st = story(id);
+          return `<section class="cst"><button class="cph" data-place="${id}">${thumbOf(id)}<span class="n">${k + 1}</span></button>
+            <h2><button class="linkbtn" data-place="${id}">${esc(shortName(p))}</button></h2><p class="meta2">${esc(p.area)} · ${esc(p.tier)} · ${esc(NOCAR[p.nocar][1])}</p>
+            <p>${esc(st ? st.hook : p.why)}</p>${p.df ? `<a class="dfmore" href="${esc(p.df)}" target="_blank" rel="noopener">More on DISCOVER FUKUI ↗</a>` : ""}</section>`; }).join("")}
+        ${col.ids.some(id => story(id)) ? `<p class="note">Stories come from the app's 30-second guides; their sources are listed in the trip guide.</p>` : ""}</article>`,
+      foot: col.ti >= 0 ? `<button class="cta" id="coltrip">See it as a trip: ${esc(TRIPS[col.ti].name)}</button>` : "",
+      bind(){ const b = $("#coltrip"); if (b) b.onclick = () => { setTab("trips"); stacks.trips = [{v: "trips"}]; push({v: "trip", i: col.ti, day: 1}); }; }};
   },
   now(){
     const now = EVENTS.filter(isNow).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]);
@@ -2218,17 +2350,71 @@ addEventListener("resize", () => { map && map.resize(); setSnap(snap, false); })
 function showKey(on){ $("#keycard").hidden = !on; $("#keybtn").setAttribute("aria-expanded", on); $("#brandbtn").setAttribute("aria-expanded", on); if (!on) try { localStorage.setItem("vf-keyseen", "1"); } catch (e) {} }
 $("#keybtn").onclick = () => showKey($("#keycard").hidden);
 
+
+/* ---------- Trips hub: your own trip first, then the ready-made ones ---------- */
+const thumbOf = id => { const p = P(id), src = p ? photoSrcs(p)[0] : null; return src ? `<img src="${src}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')">` : ""; };
+function myTripCard(pr, nx){
+  const ids = myTrip ? myTrip.days.flat() : [], ideas = myTrip ? (myTrip.ideas || []).length : 0;
+  if (!ids.length && !ideas) return `<div class="mtc empty"><span class="mtdino">${$("#brandbtn .bdino") ? $("#brandbtn .bdino").innerHTML.replace(/bdb/g, "mtb").replace(/bdc/g, "mtc") : ""}</span><div><b>No trip yet</b><p>Pick a ready-made trip below, or tap <b>Add to trip</b> on places you like on the map.</p><button class="ghost sm" id="mtmap">Go to the map</button></div></div>`;
+  const shown = ids.slice(0, 5), more = ids.length - shown.length;
+  return `<div class="mtc" id="mine" role="button" tabindex="0"><div class="mtt"><span class="k2">Your trip</span><b>${esc(myTrip.name)}</b><span>${myTrip.days.length} day${myTrip.days.length > 1 ? "s" : ""} · ${ids.length} stop${ids.length === 1 ? "" : "s"}${ideas ? ` · ${ideas} idea${ideas === 1 ? "" : "s"}` : ""}${nx && nx.p ? ` · next: ${esc(shortName(nx.p))}` : ""}</span></div>
+    ${shown.length ? `<div class="mstrip">${shown.map(id => `<span class="mph">${thumbOf(id)}${ic(P(id) ? P(id).type : "Spark")}</span>`).join("")}${more > 0 ? `<span class="mph more">+${more}</span>` : ""}</div>` : ""}
+    <div class="mbtns">${ids.length ? `<button class="pri" id="mtgo">${ic("Play")} Start trip guide</button>` : ""}<span class="open">Open plan ›</span></div></div>`;
+}
+
+/* ---------- Discover: a feed to read before you go ---------- */
+const COLUMN_PICKS = [
+  {id: "first", kick: "Start here", title: "First time in Fukui?", dek: "The must-sees in this app, and a 2-day way to start by train and bus.", places: () => PLACES.filter(p => p.tier === "Must").map(p => p.id), trip: "Fukui highlights"},
+  ...["Dinosaurs & Zen", "Zen stay & moss", "Cliffs, crab & onsen", "Craft towns", "Deep & unseen", "Samurai city walk"].map(n => ({id: n, kick: "Trip to read", trip: n}))
+];
+const tripByName = n => TRIPS.findIndex(t => t.name === n);
+function columnOf(c){
+  const ti = c.trip ? tripByName(c.trip) : -1, tr = ti >= 0 ? TRIPS[ti] : null;
+  const ids = c.places ? c.places() : tr ? [...new Set(tr.stops.filter(s => s.place).map(s => s.place))] : [];
+  return {...c, ti, tr, ids, title: c.title || (tr && tr.name), dek: c.dek || (tr && `${tr.blurb}. ${tr.length}, ${isCar(tr) ? "by car" : "no car needed"}.`), mins: Math.max(1, Math.round(ids.length * .6))};
+}
+const colCover = col => { const id = col.ids.find(i => P(i) && photoSrcs(P(i)).length); return id ? photoSrcs(P(id))[0] : null; };
+function colCard(col, big){
+  const src = colCover(col);
+  return `<button class="ccard ${big ? "big" : ""}" data-col="${esc(col.id)}">${src ? `<span class="cimg"><img src="${src}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('noimg')"></span>` : `<span class="cimg noimg"></span>`}
+    <span class="ctx"><span class="k">${esc(col.kick)} · ${col.mins} min read</span><b>${esc(col.title)}</b><span>${esc(col.dek)}</span></span></button>`;
+}
+/* ---------- trip guide bar above the tabs ---------- */
+function updateMini(){
+  const bar = $("#lvmini"); if (!bar) return;
+  const tv = topView(), inLive = tv && tv.v === "live";
+  const on = !!(live.src && LSTEPS.length && !inLive);
+  if (!on){ bar.hidden = true; document.body.classList.remove("lvmini-on"); return; }
+  const t = live.real ? realT() : live.t;
+  const cur = LSTEPS.find(st => st.a <= t && t < st.b), nx = LSTEPS.find(st => st.a > t);
+  const st = cur || nx;
+  if (!st){ bar.hidden = true; document.body.classList.remove("lvmini-on"); return; }
+  const th = live.lang === "th";
+  const small = cur ? (cur.k === "move" ? `${th ? "กำลังเดินทาง · ถึง" : "On the way · arrive"} ${cur.end}` : `${th ? "ตอนนี้ · ออก" : "Now · leave at"} ${cur.end}`) : `${th ? "ต่อไป" : "Next"} · ${nx.t}`;
+  bar.className = "lvmini t-" + lkind(st); bar.hidden = false; document.body.classList.add("lvmini-on");
+  $("#lvmini-i").innerHTML = lstepPic(st); $("#lvmini-s").textContent = (live.src === "demo" ? "Demo · " : "") + small; $("#lvmini-b").textContent = st.title;
+}
+function resumeLive(){
+  if (tab !== "trips"){ tab = "trips"; document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === "trips")); }
+  const s = stacks.trips, k = s.findIndex(x => x.v === "live");
+  if (k >= 0) s.length = k + 1; else s.push({v: "live"});
+  render();
+}
+$("#lvminigo").onclick = resumeLive;
+$("#lvminix").onclick = () => { stopLive(); live.src = null; updateMini(); };
+setInterval(updateMini, 15000);
 /* ---------- how-to tour (top-right dinosaur) ---------- */
 const byText = (sel, t) => [...document.querySelectorAll(sel)].find(e => e.textContent.trim().startsWith(t));
 const TOURS = {
   explore: [
     {t: "Tap a pin", p: "See what a place is, how long to stay, and how to get there without a car.", el: () => { const p = pins.dino || pins[Object.keys(pins)[0]]; return p && p.el.querySelector(".c"); }, pad: 10},
     {t: "Filter the map", p: "Show only food, things to do, or events happening now.", el: () => $("#chips"), pad: 4},
-    {t: "Ready-made trips", p: "Pick how many days and car or no car. Each day shows where it starts and where you sleep.", el: () => $('.tabs [data-tab="trips"]'), pad: 2},
-    {t: "My trip", p: "Save places, put them into days. The app keeps the order, the times and the buses.", el: () => $('.tabs [data-tab="mytrip"]'), pad: 2},
+    {t: "Discover", p: "Short reads before you go: first time in Fukui, Zen, dinosaurs, what's on this month.", el: () => $('.tabs [data-tab="now"]'), pad: 2},
+    {t: "Trips", p: "Your own trip on top, ready-made trips below. Start the trip guide from here on the day.", el: () => $('.tabs [data-tab="trips"]'), pad: 2},
     {t: "Look for my orange dot", p: "When a screen is new to you, I show an orange dot. Tap me for a quick tip about that screen.", el: () => $("#brandbtn"), pad: 4, last: true}
   ],
   trips: [
+    {t: "Your trip", p: "Everything you saved, by day. Open it to change the plan, or start the trip guide.", el: () => $("#mine") || $(".mtc"), pad: 4},
     {t: "Try the live guide", p: "A sample trip with a fast clock, so you can see what the guide does on the day.", el: () => $("#livedemo"), pad: 4},
     {t: "How long are you staying?", p: "Pick 1, 2 or 3+ days.", el: () => $("#sheet .seg"), pad: 4},
     {t: "Car or no car", p: "Without a car, trips only use trains and buses that really run.", el: () => $$("#sheet .seg")[1], pad: 4},
@@ -2242,7 +2428,8 @@ const TOURS = {
   ],
   now: [
     {t: "What's on now", p: "The best thing happening in Fukui this month.", el: () => $("#sheet .hero"), pad: 4},
-    {t: "Coming up", p: "Seasons and events by month. Tap one to see where it is.", el: () => $("#sheet .ecard"), pad: 4, last: true}
+    {t: "Read before you go", p: "Short columns. Each one ends with a ready-made trip you can use.", el: () => $("#sheet .ccard"), pad: 4},
+    {t: "The official site", p: "Photos and details on DISCOVER FUKUI, the prefecture's tourism site.", el: () => $("#sheet .wcard"), pad: 4, last: true}
   ],
   place: [
     {t: "Add it to a day", p: "Put this place into My trip. You can move it to another day later.", el: () => $("#add"), pad: 4},
@@ -2254,8 +2441,8 @@ function helpKey(){
   const v = topView && topView(); const n = v && v.v;
   if (n === "place") return "place";
   if (tab === "trips" && (!n || n === "trips")) return "trips";
-  if (tab === "mytrip" && $("#startlive")) return "mytrip";
-  if (tab === "now") return "now";
+  if (tab === "trips" && n === "mytrip" && $("#startlive")) return "mytrip";
+  if (tab === "now" && n === "discover") return "now";
   if (tab === "explore" && (!n || n === "list")) return "explore";
   return null;
 }
@@ -2302,7 +2489,7 @@ addEventListener("resize", () => { if (tourAt >= 0) tourShow(tourAt); });
 addEventListener("keydown", e => { if (e.key === "Escape" && tourAt >= 0) tourEnd(); });
 $("#brandbtn").onclick = () => tourStart();
 /* keep the orange "tip here" dot in step with the screen you are on */
-{ const r0 = render, t0 = setTab; render = function(){ const x = r0.apply(this, arguments); setTimeout(updateHint, 0); return x; }; setTab = function(){ const x = t0.apply(this, arguments); setTimeout(updateHint, 0); return x; }; }
+{ const r0 = render, t0 = setTab; render = function(){ const x = r0.apply(this, arguments); setTimeout(() => { updateHint(); updateMini(); }, 0); return x; }; setTab = function(){ const x = t0.apply(this, arguments); setTimeout(updateHint, 0); return x; }; }
 addEventListener("splashdone", () => setTimeout(updateHint, 400));
 $("#kreplay").onclick = () => { try { localStorage.removeItem("lf-splash"); } catch (e) {} location.reload(); };
 $("#keyx").onclick = () => showKey(false);
@@ -2314,7 +2501,7 @@ buildChips();
 initMap();
 render();
 updateBadge();
-if (sharedTrip){ setTab("mytrip"); push({v: "shared", data: sharedTrip}); }
+if (sharedTrip){ setTab("trips"); push({v: "shared", data: sharedTrip}); }
 else if (/[?&]live\b/.test(location.search) && typeof LIVE !== "undefined"){ setTab("trips"); startLive("demo"); }
 if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
