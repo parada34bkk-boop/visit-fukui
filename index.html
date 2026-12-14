@@ -207,6 +207,9 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .dfmore{display:inline-block;margin:-2px 0 10px;font-size:13px;font-weight:900;color:var(--action);text-decoration:none}
 .tcard .cover{display:block;height:130px;border-radius:14px;margin:0 0 8px;padding:0;align-items:center;justify-content:center}
 .tcard .cover > svg{position:absolute;left:12px;bottom:10px}
+/* the cover photo sits in the normal flow (iPhone Safari left absolutely placed photos blank inside these cards) */
+.tcard{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tcard .cover .phimg{position:relative;z-index:1;inset:auto;width:100%;height:100%;display:block;object-fit:cover}
 .ecard .ethumb{width:64px;height:64px;border-radius:12px;flex:none;margin-left:auto;padding:0}
 .teaser.hasbanner{padding:0;overflow:hidden}
 .tmain.banner{position:relative;height:118px;padding:14px 16px;color:#fff;align-items:flex-end}
@@ -1434,7 +1437,7 @@ function render(opts = {}){
   setSnap(opts.snap || t.snap || out.snap || "half");
   const hb = $("#hback"); if (hb) hb.onclick = back;
   body.querySelectorAll("[data-place]").forEach(b => b.onclick = () => openPlace(b.dataset.place));
-  body.querySelectorAll("[data-trip]").forEach(b => b.onclick = () => push({v: "trip", i: +b.dataset.trip, day: 1}));
+  body.querySelectorAll("[data-trip]").forEach(b => { b.onclick = () => push({v: "trip", i: +b.dataset.trip, day: 1}); b.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); b.click(); } }; });
   out.bind && out.bind(t);
   drawBuses(t.v === "station" ? STATIONS.find(x => x.id === t.id) : null);
   if (!opts.keepRoute) applyRoute(true);
@@ -1582,14 +1585,14 @@ function tripCard({t, i}){
   const hi = tripPlaces(t).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]).slice(0, 4);
   const n = tripNotes(t);
   const cover = hi.find(p => photoSrcs(p).length);
-  return `<button class="tcard" data-trip="${i}">
+  return `<div class="tcard" role="button" tabindex="0" data-trip="${i}">
     ${cover ? `<span class="cover photo ${tierKey(cover.tier)}">${ic(cover.type)}${photoHtml(cover, true)}</span>` : ""}
     <span class="hl">${hi.map(p => `<span class="${tierKey(p.tier)}" title="${esc(shortName(p))}">${ic(p.type)}</span>`).join("")}</span>
     <b>${esc(t.name)}</b><span>${esc(t.blurb)}</span>
     <span class="route">${ic(isCar(t) ? "Car" : "Train")}${esc(t.start)} → ${esc(t.end)}</span>
     ${(() => { const b = tripPlaces(t).filter(p => isBeen(p.id)); return b.length ? `<span class="beenhint">✓ You've been to ${b.length} of these: ${b.map(p => esc(shortName(p))).join(", ")}</span>` : ""; })()}
     ${n.now.length || n.warn.length ? `<span class="pills">${n.now.map(x => `<span class="pill now">${MONTHS[thisMonth - 1]}: ${esc(x)}</span>`).join("")}${n.warn.map(x => `<span class="pill warn">${esc(x)}</span>`).join("")}</span>` : ""}
-  </button>`;
+  </div>`;
 }
 const seg = (key, opts, cur) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-${key}="${v}" aria-pressed="${cur === v}">${l}</button>`).join("")}</div>`;
 function tripProgress(){
