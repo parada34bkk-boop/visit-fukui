@@ -21,6 +21,7 @@
 <script src="live.js?v=11a370a"></script>
 <style>
 :root{
+  --k-see:#4C7340; --k-see-bg:#EEF1E6; --k-mv:#2E6FA8; --k-mv-bg:#E6EEF6; --k-eat:#C9461F; --k-eat-bg:#FBEBE4; --k-bed:#6B4FA0; --k-bed-bg:#EEEAF5;
   /* layout: full-bleed map; search + filters on top; one sheet slides over the map; 4-tab bar at the bottom */
   --land:#F5F0E4; --sea:#A6D6EA; --ink:#26361F; --muted:#5B6A50; --soft:#F8F4EB; --card:#FFFFFF; --action:#4C7340;
   --must:#D0482A; --worth:#1E8A7E; --deep:#6B4FA0; --warn:#A8333F;
@@ -613,6 +614,30 @@ nav.tabs svg{width:24px;height:24px}
 .lvrow.k-bed .dot{border-color:#6B4FA0;color:#6B4FA0}
 .lvrow.cur .dot{box-shadow:0 0 0 4px rgba(76,115,64,.25)}
 .lvrow .nowtag{font-size:10.5px;font-weight:900;color:#fff;background:var(--action);padding:2px 8px;border-radius:9px;text-transform:uppercase;letter-spacing:.06em}
+
+/* three kinds, three colours: place = moss, travel = blue like the bus lines, meal = crab */
+.lvcard.t-see{background:var(--k-see-bg)}.lvcard.t-mv{background:var(--k-mv-bg)}.lvcard.t-eat{background:var(--k-eat-bg)}.lvcard.t-bed{background:var(--k-bed-bg)}
+.lvcard.t-see .lvk,.lvcard.t-see .lvtime svg.i,.lvcard.t-see .lvsec .si{color:var(--k-see)}
+.lvcard.t-mv .lvk,.lvcard.t-mv .lvhow svg.i{color:var(--k-mv)}
+.lvcard.t-eat .lvk,.lvcard.t-eat .lvtime svg.i,.lvcard.t-eat .lvsec .si{color:var(--k-eat)}
+.lvcard.t-bed .lvk,.lvcard.t-bed .lvtime svg.i{color:var(--k-bed)}
+.lvcard.t-eat .lvprog i{background:var(--k-eat)}.lvcard.t-bed .lvprog i{background:var(--k-bed)}
+.lvcard.t-mv .lvline .track > i,.lvcard.t-mv .lvline .veh{background:var(--k-mv)}
+.lvcard.t-mv .lvline .track::before,.lvcard.t-mv .lvline .track::after{border-color:var(--k-mv)}
+.lvcard.t-mv .lvacts .pri{background:var(--k-mv)}
+.lvcard.nx.t-mv .lvbig{background:var(--k-mv)}.lvcard.nx.t-eat .lvbig{background:var(--k-eat)}.lvcard.nx.t-bed .lvbig{background:var(--k-bed)}
+.lvcard.nx.t-mv .lvk{color:var(--k-mv)}.lvcard.nx.t-eat .lvk{color:var(--k-eat)}
+.lvdet{margin-top:-4px}.lvdet .lvin{padding-top:4px}.lvdet .lvsec:first-child{margin-top:8px}
+.lvnext{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:-2px 0 16px;padding:10px 12px;border-radius:16px;background:#fff;border:1.5px solid #E6E0CF}
+.lvnext .ni{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;background:var(--k-see)}
+.lvnext.t-mv .ni{background:var(--k-mv)}.lvnext.t-eat .ni{background:var(--k-eat)}.lvnext.t-bed .ni{background:var(--k-bed)}
+.lvnext .nt{flex:1;min-width:0}
+.lvnext small{display:block;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lvnext b{display:block;font-size:15px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvnext .nin{font-size:12.5px;font-weight:900;color:var(--muted);white-space:nowrap}
+.lvrow.k-mv .dot{background:var(--k-mv);border-color:var(--k-mv)}
+.lvrow.k-see .dot{border-color:var(--k-see);color:var(--k-see)}
+.lvrow.k-eat .dot{border-color:var(--k-eat);color:var(--k-eat);background:var(--k-eat-bg)}
 .lvmode{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.02em;padding:8px 12px;border-radius:12px;margin:0 0 10px}
 .lvmode i{width:9px;height:9px;border-radius:50%;flex:none}
 .lvmode.demo{background:#FFF1CC;color:#6B4E0E;border:1.5px dashed #E2B54A}.lvmode.demo i{background:#E2B54A}
@@ -1684,13 +1709,13 @@ function lcardHtml(cur, nx){
   const tx = LTXT[live.lang];
   if (!cur){
     if (!nx) return `<div class="lvcard"><div class="lvin"><div class="lvk">Trip done</div><div class="lvt">${live.lang === "th" ? "จบทริปแล้ว เดินทางปลอดภัย" : "That's the trip. Safe travels!"}</div></div></div>`;
-    return `<div class="lvcard nx"><div class="lvin"><span class="lvbig">${lstepIc(nx)}</span><div><div class="lvk">${tx.next} · Day ${nx.day}</div><div class="lvt">${esc(nx.title)}</div><div class="lvsub">${ic("Clock")} ${nx.t} · <b id="lvwait"></b></div></div></div></div>`;
+    return `<div class="lvcard nx t-${lkind(nx)}"><div class="lvin"><span class="lvbig">${lstepIc(nx)}</span><div><div class="lvk">${tx.next} · Day ${nx.day}</div><div class="lvt">${esc(nx.title)}</div><div class="lvsub">${ic("Clock")} ${nx.t} · <b id="lvwait"></b></div></div></div></div>`;
   }
   const p = cur.place ? P(cur.place) : null;
   if (cur.k === "move"){
     const m = LMODE[cur.mode] || LMODE.bus, to = LSTEPS.slice(cur.i + 1).find(x => x.place);
     const tp = to ? P(to.place) : null;
-    return `<div class="lvcard mv"><div class="lvin"><div class="lvk">${ic(m[0])} ${tx.onway}</div>
+    return `<div class="lvcard mv t-mv"><div class="lvin"><div class="lvk">${ic(m[0])} ${tx.onway}</div>
       <div class="lvt">${esc(cur.title)}</div>${cur.jp ? `<div class="lvsub">${esc(cur.jp)}</div>` : ""}
       <div class="lvline"><div class="ends"><span><i></i><b>${cur.t}</b>${esc(cur.from)}</span><span class="to"><i></i><b>${cur.end}</b>${esc(cur.to)}</span></div>
         <div class="track"><i id="lvbar"><span class="veh">${ic(m[0])}</span></i></div></div>
@@ -1704,9 +1729,10 @@ function lcardHtml(cur, nx){
   const src = p ? photoSrcs(p)[0] : null;
   const kick = cur.k === "meal" ? (live.lang === "th" ? "มื้ออาหาร" : "Meal") : cur.k === "sleep" ? (live.lang === "th" ? "ที่พัก" : "Tonight") : tx.now;
   const head = `<div class="lvk">${lstepIc(cur)} ${kick} · Day ${cur.day}</div><div class="lvt">${esc(cur.title)}</div>${p ? `<div class="lvsub">${esc(p.area)}</div>` : ""}`;
-  return `<div class="lvcard">${src && cur.k === "stop" ? `<div class="lvph"><img src="${src}" alt="" onerror="this.parentNode.classList.add('nop')"><div class="ov">${head}</div><span class="cr">${PHOTO_CREDIT}</span></div>` : ""}<div class="lvin">
+  const tk = cur.k === "meal" ? "eat" : cur.k === "sleep" || /^Sleep/i.test(cur.title) ? "bed" : "see";
+  return `<div class="lvcard t-${tk}">${src && cur.k === "stop" ? `<div class="lvph"><img src="${src}" alt="" onerror="this.parentNode.classList.add('nop')"><div class="ov">${head}</div><span class="cr">${PHOTO_CREDIT}</span></div>` : ""}<div class="lvin">
     ${src && cur.k === "stop" ? "" : head}
-    <div class="lvtime">${ic("Clock")}<div class="lvleft" id="lvleft"></div></div><div class="lvprog"><i id="lvbar"></i></div>
+    <div class="lvtime">${ic("Clock")}<div class="lvleft" id="lvleft"></div></div><div class="lvprog"><i id="lvbar"></i></div><!--det-->
     ${st ? `<div class="lvsec"><span class="si">${ic("Book")}</span><div><h4>${tx.s30}</h4><p>${esc(st.hook)}</p></div></div>
       ${st.see.length ? `<div class="lvsec"><span class="si">${ic("Eye")}</span><div><h4>${tx.see}</h4><ul>${st.see.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>` : ""}
       ${st.buy.length ? `<div class="lvsec buy"><span class="si">${ic("Gift")}</span><div><h4>${tx.buy}</h4><ul>${st.buy.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div></div>` : ""}
@@ -1718,8 +1744,9 @@ function lcardHtml(cur, nx){
 }
 function lthen(cur, nx){
   const after = cur ? LSTEPS[cur.i + 1] : null;
-  return after && cur ? `<div class="lvthen"><span>${L("then")}</span>${lstepIc(after)}<b>${after.t}</b> ${esc(after.title)}</div>` : "";
+  return after && cur ? `<button class="lvnext t-${lkind(after)}" data-jump="${after.i}"><span class="ni">${lstepIc(after)}</span><span class="nt"><small>${live.lang === "th" ? "ต่อไป" : "Next"} · ${after.t}</small><b>${esc(after.title)}</b></span><span class="nin">${lmin(after.a - live.t)}</span></button>` : "";
 }
+const lkind = st => !st ? "see" : st.k === "move" ? "mv" : st.k === "meal" ? "eat" : st.k === "sleep" || /^Sleep/i.test(st.title) ? "bed" : "see";
 function lstepIc(st){
   if (!st) return ic("Clock");
   if (st.k === "move") return ic((LMODE[st.mode] || LMODE.bus)[0]);
@@ -1744,7 +1771,11 @@ function liveTick(full){
   $("#lvalert").innerHTML = lalert(cur, nx);
   if (full || key !== live.key){
     live.key = key;
-    $("#lvcard").innerHTML = lcardHtml(cur, nx) + lthen(cur, nx);
+    { /* Now on top, then the Next strip, then the details of Now */
+      const h = lcardHtml(cur, nx), cut = h.indexOf("<!--det-->");
+      if (cut < 0) $("#lvcard").innerHTML = h + lthen(cur, nx);
+      else { const tcls = (h.match(/lvcard (t-[a-z]+)/) || [])[1] || "";
+        $("#lvcard").innerHTML = h.slice(0, cut) + "</div></div>" + lthen(cur, nx) + `<div class="lvcard lvdet ${tcls}"><div class="lvin">` + h.slice(cut + 10); } }
     $("#lvtl").innerHTML = ltlHtml();
     box.querySelectorAll("[data-place]").forEach(b => b.onclick = () => { stopLive(); openPlace(b.dataset.place); });
     box.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { if (live.real){ stopLive(); live.real = false; const n = $(".lvdemo"); if (n) n.textContent = live.lang === "th" ? "โหมดดูตัวอย่าง · กด 🕒 เพื่อกลับมาใช้เวลาจริง" : "Preview · press 🕒 to go back to real time"; lvMode(); } live.t = LSTEPS[+b.dataset.jump].a; liveTick(true); });
