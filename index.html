@@ -627,6 +627,12 @@ nav.tabs svg{width:24px;height:24px}
 .lvcard.t-mv .lvacts .pri{background:var(--k-mv)}
 .lvcard.nx.t-mv .lvbig{background:var(--k-mv)}.lvcard.nx.t-eat .lvbig{background:var(--k-eat)}.lvcard.nx.t-bed .lvbig{background:var(--k-bed)}
 .lvcard.nx.t-mv .lvk{color:var(--k-mv)}.lvcard.nx.t-eat .lvk{color:var(--k-eat)}
+
+.lpic{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.lvrow.k-see .dot{width:38px;height:38px;margin:0 -4px;padding:0;overflow:hidden;border-width:2.5px}
+.lvrow.k-see.cur .dot{width:44px;height:44px;margin:0 -7px}
+.lvnext .ni{overflow:hidden}.lvnext.t-see .ni{width:48px;height:48px;border-radius:14px}
+.lvbig{overflow:hidden}
 .lvdet{margin-top:-4px}.lvdet .lvin{padding-top:4px}.lvdet .lvsec:first-child{margin-top:8px}
 .lvnext{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:-2px 0 16px;padding:10px 12px;border-radius:16px;background:#fff;border:1.5px solid #E6E0CF}
 .lvnext .ni{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;color:#fff;background:var(--k-see)}
@@ -1709,7 +1715,7 @@ function lcardHtml(cur, nx){
   const tx = LTXT[live.lang];
   if (!cur){
     if (!nx) return `<div class="lvcard"><div class="lvin"><div class="lvk">Trip done</div><div class="lvt">${live.lang === "th" ? "จบทริปแล้ว เดินทางปลอดภัย" : "That's the trip. Safe travels!"}</div></div></div>`;
-    return `<div class="lvcard nx t-${lkind(nx)}"><div class="lvin"><span class="lvbig">${lstepIc(nx)}</span><div><div class="lvk">${tx.next} · Day ${nx.day}</div><div class="lvt">${esc(nx.title)}</div><div class="lvsub">${ic("Clock")} ${nx.t} · <b id="lvwait"></b></div></div></div></div>`;
+    return `<div class="lvcard nx t-${lkind(nx)}"><div class="lvin"><span class="lvbig">${lstepPic(nx)}</span><div><div class="lvk">${tx.next} · Day ${nx.day}</div><div class="lvt">${esc(nx.title)}</div><div class="lvsub">${ic("Clock")} ${nx.t} · <b id="lvwait"></b></div></div></div></div>`;
   }
   const p = cur.place ? P(cur.place) : null;
   if (cur.k === "move"){
@@ -1744,9 +1750,14 @@ function lcardHtml(cur, nx){
 }
 function lthen(cur, nx){
   const after = cur ? LSTEPS[cur.i + 1] : null;
-  return after && cur ? `<button class="lvnext t-${lkind(after)}" data-jump="${after.i}"><span class="ni">${lstepIc(after)}</span><span class="nt"><small>${live.lang === "th" ? "ต่อไป" : "Next"} · ${after.t}</small><b>${esc(after.title)}</b></span><span class="nin">${lmin(after.a - live.t)}</span></button>` : "";
+  return after && cur ? `<button class="lvnext t-${lkind(after)}" data-jump="${after.i}"><span class="ni">${lstepPic(after)}</span><span class="nt"><small>${live.lang === "th" ? "ต่อไป" : "Next"} · ${after.t}</small><b>${esc(after.title)}</b></span><span class="nin">${lmin(after.a - live.t)}</span></button>` : "";
 }
 const lkind = st => !st ? "see" : st.k === "move" ? "mv" : st.k === "meal" ? "eat" : st.k === "sleep" || /^Sleep/i.test(st.title) ? "bed" : "see";
+/* a place shows its photo; travel, meals and the night keep their icons */
+function lstepPic(st){
+  const p = st && st.k === "stop" && st.place && !/^Sleep/i.test(st.title) ? P(st.place) : null, src = p ? photoSrcs(p)[0] : null;
+  return src ? `<img class="lpic" src="${src}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.replaceWith(document.createRange().createContextualFragment(this.dataset.ic))" data-ic='${lstepIc(st).replace(/'/g, "&#39;")}'>` : lstepIc(st);
+}
 function lstepIc(st){
   if (!st) return ic("Clock");
   if (st.k === "move") return ic((LMODE[st.mode] || LMODE.bus)[0]);
@@ -1760,7 +1771,7 @@ function ltlHtml(){
   return `<div class="lvtl"><h3>Day ${d} · ${live.lang === "th" ? "ทั้งวัน" : "the whole day"}</h3><div class="rows">${LSTEPS.filter(st => st.day === d).map(st => {
     const cls = cur && cur.i === st.i ? "cur" : st.b <= live.t ? "past" : "";
     const kind = st.k === "move" ? "mv" : st.k === "meal" ? "eat" : st.k === "sleep" || /^Sleep/i.test(st.title) ? "bed" : "see";
-    return `<button class="lvrow ${cls} k-${kind}" data-jump="${st.i}"><span class="tm">${st.t}</span><span class="dot">${lstepIc(st)}</span><span class="ti">${esc(st.title)}</span>${cls === "cur" ? `<span class="nowtag">${live.lang === "th" ? "ตอนนี้" : "Now"}</span>` : ""}</button>`;
+    return `<button class="lvrow ${cls} k-${kind}" data-jump="${st.i}"><span class="tm">${st.t}</span><span class="dot">${lstepPic(st)}</span><span class="ti">${esc(st.title)}</span>${cls === "cur" ? `<span class="nowtag">${live.lang === "th" ? "ตอนนี้" : "Now"}</span>` : ""}</button>`;
   }).join("")}</div></div>`;
 }
 function liveTick(full){
