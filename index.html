@@ -48,14 +48,10 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stro
 .search{flex:1;min-width:0;height:52px;border-radius:26px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;padding:0 18px;color:var(--muted)}
 .search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:16px;font-weight:700;color:var(--ink)}
 .search input::placeholder{color:#8DA39C}
-.brand{height:52px;border-radius:26px;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;padding:0 16px;font-weight:900;font-size:15px;white-space:nowrap}
-.brand b{color:var(--must)}
-.brand{padding-left:10px;gap:7px;overflow:visible}
-.bdino{display:block;width:46px;flex:none;margin:-14px 0 -2px}
+.brand{position:relative;width:52px;height:52px;flex:none;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;padding:0;pointer-events:auto}
+.bdino{display:block;width:40px}
 .bdino svg{display:block;width:100%;height:auto}
-body.sp-on .bdino{visibility:hidden}
-.bdino.pop svg{animation:bdPop .55s cubic-bezier(.3,1.6,.5,1);transform-origin:50% 90%}
-@keyframes bdPop{0%{transform:translateY(8px) scale(.7)}60%{transform:translateY(-4px) scale(1.08)}100%{transform:none}}
+.brand .bq{position:absolute;right:-2px;bottom:-2px;width:19px;height:19px;border-radius:50%;background:var(--action);color:#fff;font:900 12px/19px var(--font);font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--card)}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 6px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;height:36px;border-radius:18px;background:var(--card);box-shadow:0 2px 8px rgba(38,54,31,.12);padding:0 14px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px}
@@ -207,14 +203,19 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .stn.off{display:none}
 body.zf .stn:not(.major){display:none}
 body.zf .pin.must .l{display:block}
+.keybtn[hidden]{display:none!important}
 .keybtn{position:absolute;z-index:5;right:16px;top:calc(12px + var(--safe-t) + 52px + 10px + 36px + 12px);width:40px;height:40px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);font-weight:900;font-size:18px;color:var(--ink)}
-.keycard{position:absolute;z-index:9;right:16px;top:calc(12px + var(--safe-t) + 52px + 10px + 36px + 60px);width:min(300px,calc(100% - 32px));background:var(--card);border-radius:20px;box-shadow:0 10px 34px rgba(38,54,31,.22);padding:12px 14px 14px;box-sizing:border-box}
+.keycard{position:absolute;z-index:9;right:16px;top:calc(12px + var(--safe-t) + 52px + 10px);max-height:calc(100% - 160px);overflow:auto;width:min(300px,calc(100% - 32px));background:var(--card);border-radius:20px;box-shadow:0 10px 34px rgba(38,54,31,.22);padding:12px 14px 14px;box-sizing:border-box}
 .keycard .kh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .keycard .kh b{font-size:16px;font-weight:900}
 .keycard .kx{width:30px;height:30px;border-radius:50%;background:var(--soft);font-weight:900}
 .keycard .kr{display:flex;align-items:center;gap:12px;padding:6px 0}
 .keycard .kr b{display:block;font-size:14px;font-weight:900}
 .keycard .kr em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.keycard .kf{color:#E4582E}
+.keycard .kintro{margin:0 0 10px;color:var(--ink);font-size:13px}
+.keycard .ksub{display:block;font-size:12px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.keycard .kreplay{margin-top:10px;width:100%;height:36px;border-radius:18px;background:var(--soft);color:var(--action);font:900 13px var(--font)}
 .keycard p{margin:8px 0 0;font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.45}
 .kv{width:40px;display:flex;justify-content:center;flex:none}
 .kpin{display:block;border-radius:50%;box-sizing:border-box}
@@ -442,7 +443,7 @@ nav.tabs svg{width:24px;height:24px}
   .top{right:auto;width:460px}
   .teaser{right:auto;width:420px}
 }
-@media (max-width:370px){.brand{display:none}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* Live guide (demo) */
@@ -550,7 +551,7 @@ nav.tabs svg{width:24px;height:24px}
 #splash .sp-in{position:relative;width:min(84vw,430px);margin-top:-6vh}
 #splash svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:0 0;transition:transform .75s cubic-bezier(.55,0,.2,1)}
 #splash .sp-fill,#splash .sp-face{transition:opacity .45s ease}
-#splash .sp-edge{transition:opacity .5s ease .75s}
+#splash .sp-edge{transition:opacity .5s ease 1.35s}
 .sp-jaw{transform-box:view-box;transform-origin:800px 392px;animation:spOpenMouth .5s ease-out both,spBreathe 2.4s ease-in-out .5s infinite}
 @keyframes spOpenMouth{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @keyframes spBreathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.78)}}
@@ -574,6 +575,8 @@ nav.tabs svg{width:24px;height:24px}
 #splash .sp-skip{position:absolute;bottom:calc(24px + var(--safe-b));left:0;right:0;text-align:center;font:800 13px var(--font);color:#8A8572;transition:opacity .3s}
 #splash.morph{background-color:rgba(245,240,228,0);pointer-events:none}
 #splash.morph .sp-word,#splash.morph .sp-skip{opacity:0}
+#splash.morph .sp-fill,#splash.morph .sp-face{opacity:0;transition-delay:1.15s}
+#splash.morph .sp-edge{opacity:0}
 #splash.gone{opacity:0;transition:opacity .25s}
 @media (prefers-reduced-motion:reduce){.sp-all{animation:none}.sp-jaw{animation:none}#splash .sp-z span{animation:none}#splash .sp-z{display:none}}
 </style>
@@ -585,15 +588,17 @@ nav.tabs svg{width:24px;height:24px}
 <div class="top">
   <div class="searchrow">
     <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search Fukui" autocomplete="off" aria-label="Search places, food and activities"></label>
-    <div class="brand"><span class="bdino"><svg viewBox="-30 -40 1060 930" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><path id="bdb" d="M590 14 L622 44 L639 69 L640 89 L645 103 L654 111 L667 114 L685 111 L702 118 L719 134 L734 136 L746 126 L755 124 L761 130 L773 130 L789 127 L815 139 L851 167 L871 187 L876 198 L894 199 L927 190 L945 190 L948 199 L945 207 L934 215 L927 231 L924 255 L928 268 L936 270 L941 279 L942 294 L950 304 L963 308 L969 316 L966 326 L972 337 L986 349 L994 366 L996 387 L992 399 L983 401 L976 412 L971 432 L957 440 L933 436 L910 440 L887 451 L872 451 L867 440 L851 442 L824 455 L802 459 L785 454 L773 460 L767 477 L760 480 L753 468 L739 463 L721 464 L701 459 L681 450 L662 450 L644 459 L634 477 L633 502 L624 528 L609 554 L584 557 L549 537 L525 529 L513 531 L504 539 L498 551 L503 574 L518 607 L524 630 L521 644 L510 647 L490 639 L478 647 L475 671 L470 681 L462 675 L456 676 L451 682 L441 684 L425 683 L413 691 L406 708 L398 717 L389 720 L377 713 L362 698 L346 717 L328 769 L314 797 L303 800 L296 799 L293 791 L285 787 L271 787 L256 799 L239 824 L218 840 L194 845 L171 843 L150 833 L119 825 L78 819 L56 807 L55 789 L49 779 L39 777 L27 766 L13 747 L10 733 L16 723 L14 711 L4 696 L2 683 L5 672 L12 664 L22 660 L23 663 L17 676 L18 684 L27 687 L35 686 L40 681 L41 674 L38 665 L40 662 L46 663 L48 675 L44 696 L47 709 L56 716 L69 718 L84 716 L107 703 L137 679 L154 671 L157 681 L151 687 L136 689 L132 692 L137 699 L136 706 L131 714 L120 718 L103 718 L120 719 L169 722 L202 711 L219 688 L219 680 L203 687 L194 686 L194 678 L188 671 L178 667 L177 660 L186 652 L197 648 L210 649 L218 655 L221 665 L224 667 L226 661 L234 665 L246 679 L258 684 L271 679 L272 669 L260 653 L261 647 L275 651 L285 646 L291 633 L286 616 L271 593 L269 583 L280 586 L290 594 L297 606 L322 607 L363 598 L381 587 L375 575 L374 561 L378 543 L376 529 L369 518 L376 503 L399 483 L415 486 L424 512 L426 531 L419 542 L419 553 L426 562 L435 567 L446 565 L456 538 L466 487 L451 437 L413 388 L394 352 L395 331 L389 310 L374 290 L377 268 L396 244 L409 219 L415 191 L430 164 L455 137 L470 112 L476 91 L482 83 L488 89 L491 79 L489 53 L497 39 L514 38 L536 28 L561 9Z"/><clipPath id="bdc"><use href="#bdb"/></clipPath></defs><use href="#bdb" fill="#fff" stroke="#fff" stroke-width="60" stroke-linejoin="round"/><use href="#bdb" fill="#4C7340"/><path d="M466 487 L456 538 L446 565 L435 567 L426 562 L419 553 L419 542 L426 531 L424 512 L415 486 L399 483 L376 503 L369 518 L376 529 L378 543 L374 561 L375 575 L381 587 L363 598 L322 607 L297 606 L290 594 L280 586 L269 583 L271 593 L286 616 L291 633 L285 646 L275 651 L261 647 L260 653 L272 669 L271 679 L258 684 L246 679 L234 665 L226 661 L224 667 L221 665 L218 655 L210 649 L197 648 L186 652 L177 660 L178 667 L188 671 L194 678 L194 686 L203 687 L219 680 L219 688 L202 711 L169 722 L120 719 L103 718 L120 718 L131 714 L136 706 L137 699 L132 692 L136 689 L151 687 L157 681 L154 671 L137 679 L107 703 L84 716 L69 718 L56 716 L47 709 L44 696 L48 675 L46 663 L40 662 L38 665 L41 674 L40 681 L35 686 L27 687 L18 684 L17 676 L23 663 L22 660 L12 664 L5 672 L2 683 L2 683 L7 678 L11 674 L13 672 L13 674 L14 680 L19 687 L28 691 L39 691 L47 687 L51 681 L49 678 L42 678 L34 682 L29 690 L30 703 L38 716 L53 728 L73 733 L95 731 L115 723 L129 710 L135 696 L134 684 L128 677 L120 678 L113 683 L108 689 L105 693 L104 698 L107 707 L118 719 L139 730 L168 731 L194 720 L212 700 L218 679 L218 665 L217 657 L216 654 L214 655 L212 660 L209 668 L205 676 L202 681 L200 684 L202 686 L208 689 L216 693 L223 697 L232 701 L244 702 L260 698 L275 688 L284 678 L288 671 L290 668 L294 663 L301 652 L306 636 L305 620 L299 610 L290 609 L286 613 L291 619 L307 623 L331 621 L357 612 L379 597 L393 579 L399 561 L400 546 L399 532 L399 522 L399 515 L401 513 L403 514 L404 520 L406 530 L409 541 L415 552 L424 559 L435 557 L446 544 L456 519 L466 487Z" fill="#30492A"/><g clip-path="url(#bdc)"><path d="M990 402 Q780 380 618 398 Q586 430 634 472 L660 700 L1060 700 L1060 402Z" fill="#F3EBDC"/><path d="M990 402 Q780 380 618 398 Q586 430 634 472" fill="none" stroke="#1F2C19" stroke-width="22"/></g><use href="#bdb" fill="none" stroke="#1F2C19" stroke-width="30" stroke-linejoin="round"/><ellipse cx="770" cy="250" rx="58" ry="50" fill="#fff" stroke="#1F2C19" stroke-width="18"/><circle cx="774" cy="262" r="24" fill="#1F2C19"/></svg></span><span>Let's <b>Fukui</b></span></div>
+    <button class="brand" id="brandbtn" aria-label="About Let's Fukui and the map key" aria-expanded="false"><span class="bdino"><svg viewBox="-30 -40 1060 930" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><path id="bdb" d="M590 14 L622 44 L639 69 L640 89 L645 103 L654 111 L667 114 L685 111 L702 118 L719 134 L734 136 L746 126 L755 124 L761 130 L773 130 L789 127 L815 139 L851 167 L871 187 L876 198 L894 199 L927 190 L945 190 L948 199 L945 207 L934 215 L927 231 L924 255 L928 268 L936 270 L941 279 L942 294 L950 304 L963 308 L969 316 L966 326 L972 337 L986 349 L994 366 L996 387 L992 399 L983 401 L976 412 L971 432 L957 440 L933 436 L910 440 L887 451 L872 451 L867 440 L851 442 L824 455 L802 459 L785 454 L773 460 L767 477 L760 480 L753 468 L739 463 L721 464 L701 459 L681 450 L662 450 L644 459 L634 477 L633 502 L624 528 L609 554 L584 557 L549 537 L525 529 L513 531 L504 539 L498 551 L503 574 L518 607 L524 630 L521 644 L510 647 L490 639 L478 647 L475 671 L470 681 L462 675 L456 676 L451 682 L441 684 L425 683 L413 691 L406 708 L398 717 L389 720 L377 713 L362 698 L346 717 L328 769 L314 797 L303 800 L296 799 L293 791 L285 787 L271 787 L256 799 L239 824 L218 840 L194 845 L171 843 L150 833 L119 825 L78 819 L56 807 L55 789 L49 779 L39 777 L27 766 L13 747 L10 733 L16 723 L14 711 L4 696 L2 683 L5 672 L12 664 L22 660 L23 663 L17 676 L18 684 L27 687 L35 686 L40 681 L41 674 L38 665 L40 662 L46 663 L48 675 L44 696 L47 709 L56 716 L69 718 L84 716 L107 703 L137 679 L154 671 L157 681 L151 687 L136 689 L132 692 L137 699 L136 706 L131 714 L120 718 L103 718 L120 719 L169 722 L202 711 L219 688 L219 680 L203 687 L194 686 L194 678 L188 671 L178 667 L177 660 L186 652 L197 648 L210 649 L218 655 L221 665 L224 667 L226 661 L234 665 L246 679 L258 684 L271 679 L272 669 L260 653 L261 647 L275 651 L285 646 L291 633 L286 616 L271 593 L269 583 L280 586 L290 594 L297 606 L322 607 L363 598 L381 587 L375 575 L374 561 L378 543 L376 529 L369 518 L376 503 L399 483 L415 486 L424 512 L426 531 L419 542 L419 553 L426 562 L435 567 L446 565 L456 538 L466 487 L451 437 L413 388 L394 352 L395 331 L389 310 L374 290 L377 268 L396 244 L409 219 L415 191 L430 164 L455 137 L470 112 L476 91 L482 83 L488 89 L491 79 L489 53 L497 39 L514 38 L536 28 L561 9Z"/><clipPath id="bdc"><use href="#bdb"/></clipPath></defs><use href="#bdb" fill="#fff" stroke="#fff" stroke-width="60" stroke-linejoin="round"/><use href="#bdb" fill="#4C7340"/><path d="M466 487 L456 538 L446 565 L435 567 L426 562 L419 553 L419 542 L426 531 L424 512 L415 486 L399 483 L376 503 L369 518 L376 529 L378 543 L374 561 L375 575 L381 587 L363 598 L322 607 L297 606 L290 594 L280 586 L269 583 L271 593 L286 616 L291 633 L285 646 L275 651 L261 647 L260 653 L272 669 L271 679 L258 684 L246 679 L234 665 L226 661 L224 667 L221 665 L218 655 L210 649 L197 648 L186 652 L177 660 L178 667 L188 671 L194 678 L194 686 L203 687 L219 680 L219 688 L202 711 L169 722 L120 719 L103 718 L120 718 L131 714 L136 706 L137 699 L132 692 L136 689 L151 687 L157 681 L154 671 L137 679 L107 703 L84 716 L69 718 L56 716 L47 709 L44 696 L48 675 L46 663 L40 662 L38 665 L41 674 L40 681 L35 686 L27 687 L18 684 L17 676 L23 663 L22 660 L12 664 L5 672 L2 683 L2 683 L7 678 L11 674 L13 672 L13 674 L14 680 L19 687 L28 691 L39 691 L47 687 L51 681 L49 678 L42 678 L34 682 L29 690 L30 703 L38 716 L53 728 L73 733 L95 731 L115 723 L129 710 L135 696 L134 684 L128 677 L120 678 L113 683 L108 689 L105 693 L104 698 L107 707 L118 719 L139 730 L168 731 L194 720 L212 700 L218 679 L218 665 L217 657 L216 654 L214 655 L212 660 L209 668 L205 676 L202 681 L200 684 L202 686 L208 689 L216 693 L223 697 L232 701 L244 702 L260 698 L275 688 L284 678 L288 671 L290 668 L294 663 L301 652 L306 636 L305 620 L299 610 L290 609 L286 613 L291 619 L307 623 L331 621 L357 612 L379 597 L393 579 L399 561 L400 546 L399 532 L399 522 L399 515 L401 513 L403 514 L404 520 L406 530 L409 541 L415 552 L424 559 L435 557 L446 544 L456 519 L466 487Z" fill="#30492A"/><g clip-path="url(#bdc)"><path d="M990 402 Q780 380 618 398 Q586 430 634 472 L660 700 L1060 700 L1060 402Z" fill="#F3EBDC"/><path d="M990 402 Q780 380 618 398 Q586 430 634 472" fill="none" stroke="#1F2C19" stroke-width="22"/></g><use href="#bdb" fill="none" stroke="#1F2C19" stroke-width="30" stroke-linejoin="round"/><ellipse cx="770" cy="250" rx="58" ry="50" fill="#fff" stroke="#1F2C19" stroke-width="18"/><circle cx="774" cy="262" r="24" fill="#1F2C19"/></svg></span><i class="bq">?</i></button>
   </div>
   <div class="chips" id="chips" role="toolbar" aria-label="Filters"></div>
 </div>
 
 <button class="listbtn" id="listbtn" aria-label="Show places as a list"><svg class="i" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>List</button>
-<button class="keybtn" id="keybtn" aria-label="Map key" aria-expanded="false">?</button>
+<button class="keybtn" id="keybtn" hidden aria-label="Map key" aria-expanded="false">?</button>
 <div class="keycard" id="keycard" hidden role="dialog" aria-label="Map key">
-  <div class="kh"><b>Map key</b><button class="kx" id="keyx" aria-label="Close map key">✕</button></div>
+  <div class="kh"><b>Let's <span class="kf">Fukui</span></b><button class="kx" id="keyx" aria-label="Close">✕</button></div>
+  <p class="kintro">Fukui is shaped like a dinosaur. This map helps you plan, get around and stay longer, even without a car.</p>
+  <b class="ksub">Map key</b>
   <div class="kr"><span class="kv"><span class="kpin must"></span></span><span><b>Must see</b><em>Photo pins: the big ones</em></span></div>
   <div class="kr"><span class="kv"><span class="kpin worth"></span></span><span><b>Worth it</b><em>Icon pins</em></span></div>
   <div class="kr"><span class="kv"><span class="kpin deep"></span></span><span><b>Deep &amp; unseen</b><em>Hidden gems. Zoom in to see them</em></span></div>
@@ -602,6 +607,7 @@ nav.tabs svg{width:24px;height:24px}
   <div class="kr"><span class="kv"><span class="kpin worth kcar"><i class="carb"><svg class="i" viewBox="0 0 24 24"><path d="M5 16l1.5-5h11l1.5 5M4 16h16v3H4zM7 19v1.5M17 19v1.5"/></svg></i></span></span><span><b>Needs a car</b><em>Hard to reach by train or bus</em></span></div>
   <div class="kr"><span class="kv"><span class="kline"></span></span><span><b>Trip route</b><em>Shown while you look at a trip</em></span></div>
   <p>Tap a pin to open it. Small dots are places tucked away to keep the map tidy: zoom in to see them.</p>
+  <button class="kreplay" id="kreplay">Watch the opening again</button>
 </div>
 <button class="fab" id="loc" aria-label="Show my location"><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px"><path d="M12 2.5l7 18-7-4-7 4z" fill="currentColor" stroke="none"/></svg></button>
 <div class="teaser" id="teaser" hidden></div>
@@ -693,7 +699,6 @@ const isSoon = e => e.months && nextMonths.some(m => e.months.includes(m)) && !i
 /* ---------- opening ---------- */
 const splash = (() => {
   const el = document.getElementById("splash"); if (!el) return {ready(){}};
-  document.body.classList.add("sp-on");
   const t0 = Date.now(), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let first = true; try { first = !localStorage.getItem("lf-splash"); localStorage.setItem("lf-splash", "1"); } catch (e) {}
   const minShow = calm ? 0 : first ? 1200 : 500;   // sleep until the map is ready; just long enough to be seen
@@ -701,20 +706,19 @@ const splash = (() => {
   const remove = () => { if (el.parentNode) el.remove(); };
   const finish = fast => {
     if (done) return; done = true;
-    if (fast || calm || !map){ el.classList.add("gone"); setTimeout(() => { document.body.classList.remove("sp-on"); remove(); }, 260); return; }
+    if (fast || calm || !map){ el.classList.add("gone"); setTimeout(() => { remove(); dispatchEvent(new Event("splashdone")); }, 260); return; }
     el.classList.add("awake");
     setTimeout(() => {
-      /* shrink the dinosaur into its spot in the top-right badge */
-      const spot = document.querySelector(".bdino");
-      const land = () => { document.body.classList.remove("sp-on"); if (spot){ spot.classList.add("pop"); setTimeout(() => spot.classList.remove("pop"), 700); } remove(); };
+      /* move the dinosaur onto where Fukui sits on the real map, then let it fade into the map: Fukui is the dinosaur */
       try {
-        const svg = el.querySelector("svg"), r = svg.getBoundingClientRect(), t = spot && spot.getBoundingClientRect();
-        if (!t || !t.width) { el.classList.add("gone"); setTimeout(land, 260); return; }
-        const s1 = t.width / 1060, k = s1 / (r.width / 1140);
-        svg.style.transform = `translate(${t.left - r.left - 30 * s1}px,${t.top - r.top - 40 * s1}px) scale(${k})`;
+        const svg = el.querySelector("svg"), r = svg.getBoundingClientRect(), m = map.getContainer().getBoundingClientRect();
+        const a = map.project([135.449, 36.2956]), b = map.project([136.832, 35.3437]);
+        const s1 = (b.x - a.x) / 1000, k = s1 / (r.width / 1140);
+        const tx = m.left + a.x - r.left - 60 * s1, ty = m.top + a.y - r.top - 80 * s1;
+        if (isFinite(k) && k > 0) svg.style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
       } catch (e) {}
       el.classList.add("morph");
-      setTimeout(land, 850);
+      setTimeout(() => { remove(); dispatchEvent(new Event("splashdone")); }, 2000);
     }, 650);
   };
   el.addEventListener("click", () => finish(true));
@@ -2026,10 +2030,11 @@ addEventListener("keydown", e => { if (e.key === "Escape") back(); });
 addEventListener("resize", () => { map && map.resize(); setSnap(snap, false); });
 
 /* map key: opens by itself on the first visit */
-function showKey(on){ $("#keycard").hidden = !on; $("#keybtn").setAttribute("aria-expanded", on); if (!on) try { localStorage.setItem("vf-keyseen", "1"); } catch (e) {} }
-$("#keybtn").onclick = () => showKey($("#keycard").hidden);
+function showKey(on){ $("#keycard").hidden = !on; $("#keybtn").setAttribute("aria-expanded", on); $("#brandbtn").setAttribute("aria-expanded", on); if (!on) try { localStorage.setItem("vf-keyseen", "1"); } catch (e) {} }
+$("#keybtn").onclick = $("#brandbtn").onclick = () => showKey($("#keycard").hidden);
+$("#kreplay").onclick = () => { try { localStorage.removeItem("lf-splash"); } catch (e) {} location.reload(); };
 $("#keyx").onclick = () => showKey(false);
-try { if (!localStorage.getItem("vf-keyseen")) setTimeout(() => showKey(true), 900); } catch (e) {}
+try { if (!localStorage.getItem("vf-keyseen")) addEventListener("splashdone", () => setTimeout(() => showKey(true), 300), {once: true}); } catch (e) {}
 $("#listbtn").onclick = () => { if (tab !== "explore") return; const t = topView(); if (t && t.v === "list") back(); else { stacks.explore = []; push({v: "list"}); if (!me) locate(false); } };
 const sharedTrip = readShared();
 history.replaceState({vf: 0}, "", sharedTrip ? location.pathname + location.search : undefined);
