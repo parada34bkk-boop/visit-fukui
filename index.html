@@ -244,6 +244,16 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .saveall{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;margin:4px 0 10px;border-radius:20px;background:#4C7340;color:#fff;font-weight:900;font-size:14px}
 .saveall svg{width:17px;height:17px}
 
+.latest{display:flex;align-items:center;gap:8px;margin:-2px 2px 10px;font-size:13px;font-weight:800;color:#3F6235}
+.latest svg{width:16px;height:16px;flex:none}
+.latest.bad{color:#C9461F}
+
+/* place card header: name with a short line under it; tap it to open more */
+.shead .htx{flex:1;min-width:0;margin:0 4px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.shead .htx h2{margin:0}
+.shead .htx small{font-size:12.5px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shead .htx .tier{font-size:11px;padding:1px 7px;border-radius:8px;margin-right:2px}
+
 /* trip card: 1 big + 2 small photos, all in the normal flow */
 .tcard .cover3{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:136px;border-radius:14px;overflow:hidden;margin:0 0 8px}
 .tcard .cover3.n1{grid-template-columns:1fr;grid-template-rows:1fr}
@@ -1485,7 +1495,8 @@ function render(opts = {}){
   const out = VIEWS[t.v](t);
   const depth = stacks[tab].length;
   const left = depth > rootDepth(tab) ? (depth === 1 ? `<button class="hb" id="hback" aria-label="Close">${ic("X")}</button>` : `<button class="hb" id="hback" aria-label="Back">${ic("Back")}</button>`) : "";
-  $("#shead").innerHTML = `${left}<h2>${esc(out.title)}</h2>${out.right || ""}`;
+  $("#shead").innerHTML = `${left}${out.sub ? `<div class="htx"><h2>${esc(out.title)}</h2><small>${out.sub}</small></div>` : `<h2>${esc(out.title)}</h2>`}${out.right || ""}`;
+  { const hx = $("#shead .htx"); if (hx) hx.onclick = () => { if (snap === "peek") setSnap("half"); }; }
   const body = $("#sbody"), keep = opts.keepScroll ? body.scrollTop : 0;
   body.innerHTML = out.body;
   $("#sfoot").innerHTML = out.foot || "";
@@ -1551,7 +1562,13 @@ function setTab(t){
 function openPlace(id, fly = true){
   if (!P(id)) return;
   push({v: "place", id});
-  if (fly) flyTo(P(id));
+  if (fly) showOnMap(P(id));
+}
+/* like Google Maps: keep the zoom; only slide the map if the pin is hidden behind the card or off screen */
+function showOnMap(p){
+  if (!map || !p) return;
+  const q = map.project([p.lon, p.lat]), top = 130, bottom = innerHeight - navH() - sheetH() - 30;
+  if (q.x < 30 || q.x > innerWidth - 30 || q.y < top || q.y > bottom) map.easeTo({center: [p.lon, p.lat], offset: padOffset(), duration: 600});
 }
 function openStation(id){
   const st = STATIONS.find(x => x.id === id); if (!st) return;
@@ -1797,7 +1814,7 @@ const tripOpt = () => ({base: (myTrip && myTrip.opt && myTrip.opt.base) || "s-fu
 /* one day, in order: leave the base, each stop with its time, lunch around noon, back to the base */
 const spareTxt = pl => pl.over ? "Runs late" : pl.len > pl.budget ? "Ends in the evening" : `${dur(pl.budget - pl.len)} spare`;
 const stayOf = (p, o) => o.stayOv && o.stayOv[p.id] != null ? o.stayOv[p.id] : stayH(p, o.pace);
-const eveningSpot = p => p.type === "Food" || p.type === "Onsen" || /evening|sunset|night/i.test(p.best || "");
+const eveningSpot = p => p.type === "Food" || p.type === "Onsen" || p.id === "city" || /evening|sunset|night/i.test(p.best || "");
 function dayPlan(ids, o){
   const pc = PACES[o.pace] || PACES.normal, base = baseOf(o.from || o.base), endB = baseOf(o.to || o.base), ps = ids.map(P).filter(Boolean);
   if (!ps.length) return null;
@@ -2222,7 +2239,8 @@ const VIEWS = {
       <button class="idea ${idea ? "cur" : ""}" data-put="idea">${ic("Heart")} Ideas · sort later</button>
       ${where >= 0 || idea ? `<button class="rm" data-put="out">Take out</button>` : ""}</div></div>`;
     return {
-      title: shortName(p),
+      title: shortName(p), snap: "peek",
+      sub: `<span class="tier ${tk}">${esc(p.tier)}</span> ${esc(p.area)} · ${fmtDist(d)} · ${esc(NOCAR[p.nocar][1])}`,
       body: `${photoSrcs(p).length ? `<figure class="pic photo ${tk}">${ic(p.type)}${photoHtml(p)}<figcaption>${esc(p.credit || PHOTO_CREDIT)}</figcaption></figure>` : `<div class="photo ${tk}">${ic(p.type)}<span>Photo coming soon</span></div>`}
         <div class="meta"><span class="tier ${tk}">${esc(p.tier)}</span><span>${esc(p.jp)} · ${esc(p.area)}</span><button class="beenbtn ${isBeen(id) ? "on" : ""}" id="been" aria-pressed="${isBeen(id)}">${isBeen(id) ? "✓ Been there" : "Been here before?"}</button></div>
         <div class="pills"><span class="pill g">${fmtDist(d)} ${here ? "away" : "from Fukui Stn"}</span><span class="pill">${esc(p.best)}</span></div>
@@ -2236,7 +2254,6 @@ const VIEWS = {
       foot: t.pick ? picker : `<div class="acts">
         <a class="dir" href="${gmapsUrl(p)}" target="_blank" rel="noopener">Directions</a>
         <button class="add ${where >= 0 || idea ? "on" : ""}" id="add">${addLabel}</button></div>`,
-      snap: "half",
       bind(){
         sheet.querySelectorAll("[data-stn]").forEach(b => { if (b.dataset.stn) b.onclick = () => openStation(b.dataset.stn); });
         $("#driver").onclick = () => showDriver(p);
@@ -2353,15 +2370,20 @@ const VIEWS = {
     const o = dayOpt(myDay), plan = dayPlan(ids, o);
     const pc0 = PACES[o.pace] || PACES.normal, lastD = myDay === myTrip.days.length - 1;
     const stOpts = cur => STAYS().map(st => `<option value="${st.id}" ${st.id === cur ? "selected" : ""}>${esc(st.name.replace(/ Stn$/, ""))}</option>`).join("");
-    const tOpts = cur => [`<option value="" ${cur == null ? "selected" : ""}>${clock(pc0.start)}</option>`, ...Array.from({length: 21}, (_, k) => 4.5 + k * .5).map(h => `<option value="${h}" ${cur === h ? "selected" : ""}>${clock(h)}</option>`)].join("");
+    /* the latest start that still fits the day: later times are marked in the list, and a line says "start by …" */
+    const lateAt = h => { const pl2 = ids.length ? dayPlan(ids, {...o, start: h}) : null; return !!(pl2 && pl2.over); };
+    const hours = Array.from({length: 21}, (_, k) => 4.5 + k * .5);
+    const okHours = hours.filter(h => !lateAt(h)), latestOK = okHours.length ? okHours[okHours.length - 1] : null;
+    const tOpts = cur => [`<option value="" ${cur == null ? "selected" : ""}>${clock(pc0.start)} · usual${lateAt(pc0.start) ? " · runs late" : ""}</option>`, ...hours.map(h => `<option value="${h}" ${cur === h ? "selected" : ""}>${clock(h)}${h === latestOK ? " · latest" : lateAt(h) ? " · runs late" : ""}</option>`)].join("");
+    const latestLine = !ids.length ? "" : latestOK == null ? `<p class="latest bad">${ic("Clock")}<span>Too much for one day, even starting early. Move a stop to another day.</span></p>` : `<p class="latest">${ic("Clock")}<span>Start by <b>${clock(latestOK)}</b> at the latest, or the day runs late.</span></p>`;
     const daybar = `<div class="daybar">
       <label><span>${myDay === 0 ? "Start from" : "From"}</span>${myDay === 0 ? `<select id="darr" aria-label="Where day 1 starts">${stOpts(myTrip.arrive)}</select>` : `<b>${esc(stayName(myTrip.stays[myDay - 1]))}</b>`}</label>
       <label><span>Start at</span><select id="dstart" aria-label="Start time">${tOpts(myTrip.starts[myDay])}</select></label>
-      <label><span>${lastD && myTrip.days.length > 1 ? "Going home from" : "🛏 Tonight"}</span><select id="dstay" aria-label="${lastD ? "Where you head home from" : "Where you sleep tonight"}">${stOpts(myTrip.stays[myDay])}</select></label></div>`;
+      <label><span>${lastD && myTrip.days.length > 1 ? "Going home from" : "🛏 Tonight"}</span><select id="dstay" aria-label="${lastD ? "Where you head home from" : "Where you sleep tonight"}">${stOpts(myTrip.stays[myDay])}</select></label></div>${latestLine}`;
     const html = plan ? timeline(plan, {edit, day: myDay}) : "";
     const total = myTrip.days.reduce((a, d) => a + d.length, 0) + myTrip.ideas.length;
     const nx = nextStop(), nxToday = nx && nx.day === myDay ? nx.p : null;
-    return {title: myTrip.name, snap: "half",
+    return {title: myTrip.name, snap: "full",
       right: `${edit ? "" : `<button class="hb" id="share" aria-label="Share this trip"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M6 12H5v8.5h14V12h-1"/></svg></button>`}<button class="hb txt" id="edit">${edit ? "Done" : "Edit"}</button>`,
       body: `${edit ? "" : `<div class="mybanner ${justUsed ? "pop" : ""}"><span class="mbk" aria-hidden="true">✓</span><span class="mbt"><b>${justUsed ? "This is your trip now" : "Your trip"}</b><small>${myTrip.from != null && TRIPS[myTrip.from] ? `Made from “${esc(TRIPS[myTrip.from].name)}” · change anything` : "Saved on this phone · change anything"}</small></span></div>`}<div class="days sticky">${myTrip.days.map((d, k) => `<button data-mday="${k}" aria-pressed="${k === myDay}">Day ${k + 1}${d.length ? ` · ${d.length} stop${d.length > 1 ? "s" : ""}` : ""}</button>`).join("")}${edit ? `<button id="addday" aria-label="Add a day">+ Day</button>` : ""}</div>
         ${daybar}
@@ -2880,6 +2902,7 @@ function tourStart(k){
   tourKey = k || helpKey() || "screen"; TOUR = tourKey === "screen" ? screenTip() : TOURS[tourKey] || TOURS.explore;
   if (tourKey === "explore" && typeof setSnap === "function" && !wide()) try { setSnap("closed"); } catch (e) {}
   const box = $("#tour"); box.hidden = false; box.classList.add("go");
+  if (tourKey === "place" && snap === "peek"){ setSnap("half"); return setTimeout(() => tourShow(0), 300); }
   if (tourKey === "live" && livePrep()) return setTimeout(() => tourShow(0), 250);
   tourShow(0);
 }
