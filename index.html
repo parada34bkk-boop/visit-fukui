@@ -1074,6 +1074,8 @@ const splash = (() => {
     const c = document.getElementById("burstcount"); if (c){ c.querySelector("b").textContent = PLACES.length; c.hidden = false; }
     setTimeout(() => { b.classList.add("settle"); b.classList.remove("burst"); if (c) c.classList.add("out"); }, 2500);
     setTimeout(() => { b.classList.remove("pins-in", "settle"); if (c) c.remove(); }, 3300);
+    /* with a trip on the map: after the pins settle, glide to the trip's route */
+    setTimeout(() => { if (routeDay && routeDay.ids.length > 1 && tab === "explore") showRoute(routeDay.ids, routeDay.label, true); }, 3400);
   }, {once: true});
   document.body.classList.add("sp-on");
   addEventListener("splashdone", () => { const b = document.querySelector(".brand"); document.body.classList.remove("sp-on"); if (b){ b.classList.add("hi"); setTimeout(() => b.classList.remove("hi"), 900); } }, {once: true});
@@ -1087,7 +1089,9 @@ const splash = (() => {
     if (fast || calm || !map){ el.classList.add("gone"); setTimeout(() => { remove(); dispatchEvent(new Event("splashdone")); }, 260); return; }
     el.classList.add("awake");
     setTimeout(() => {
-      /* move the dinosaur onto where Fukui sits on the real map, then let it fade into the map: Fukui is the dinosaur */
+      /* move the dinosaur onto where Fukui sits on the real map, then let it fade into the map: Fukui is the dinosaur.
+         The map shows all of Fukui for this, even if your trip's route had zoomed it in; it zooms to the route after */
+      try { map.stop(); fitAll(0); } catch (e) {}
       try {
         const svg = el.querySelector("svg"), r = svg.getBoundingClientRect(), m = map.getContainer().getBoundingClientRect();
         const a = map.project([135.449, 36.2956]), b = map.project([136.832, 35.3437]);
@@ -1262,7 +1266,7 @@ function initMap(){
   map = new maplibregl.Map({container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [136.25, 35.95], zoom: 8.5, minZoom: 7, maxZoom: 18, attributionControl: {compact: true}, maxBounds: [[134.2, 34.3], [138.1, 37.4]]});
   map.on("style.load", theme);
   map.once("style.load", () => { try { fitAll(0); } catch (e) {} splash.ready(); });   // wake as soon as the map can be drawn, not after every tile
-  map.on("load", () => { mapReady = true; addFukuiShape(); drawNear(); fitAll(0); splash.ready(); drawRoute(); if (routeDay && routeDay.ids.length > 1) showRoute(routeDay.ids, routeDay.label, true); });
+  map.on("load", () => { mapReady = true; addFukuiShape(); drawNear(); fitAll(0); splash.ready(); drawRoute(); if (routeDay && routeDay.ids.length > 1) showRoute(routeDay.ids, routeDay.label, !document.getElementById("splash")); });
   map.on("zoom", zoomClass);
   map.on("move", declutterSoon);
   map.on("click", e => { if (!$("#keycard").hidden) showKey(false); if (!e.originalEvent.target.closest(".pin")){ const t = topView(); if (t && t.v === "place") back(); } });
