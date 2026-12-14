@@ -845,6 +845,15 @@ body.lvmini-on #loc{translate:0 -62px}
 #splash .sp-word{position:absolute;left:54%;top:67%;font-family:var(--font);font-weight:900;line-height:.9;color:#26361F;font-size:calc(min(84vw,430px)*.075);transition:opacity .35s}
 #splash .sp-word b{display:block;font-weight:900;color:#E4582E;font-size:1.72em}
 #splash .sp-skip{position:absolute;bottom:calc(24px + var(--safe-b));left:0;right:0;text-align:center;font:800 13px var(--font);color:#8A8572;transition:opacity .3s}
+
+/* waking up: the hint pulses once the map is ready; tapping too early only makes it stir */
+#splash .sp-skip{font-size:15px;color:#6B6656}
+#splash.ready .sp-skip{color:#26361F;animation:spHint 1.6s ease-in-out infinite}
+@keyframes spHint{0%,100%{opacity:.55;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+#splash.nudge .sp-in{animation:spNudge .55s ease}
+@keyframes spNudge{0%,100%{transform:none}20%{transform:rotate(-3deg)}40%{transform:rotate(3deg)}60%{transform:rotate(-2deg)}80%{transform:rotate(1deg)}}
+#splash.nudge .sp-eyec{animation:spPeek .55s ease}
+@keyframes spPeek{30%,60%{d:path("M722 248 Q770 262 818 248")}}
 #splash.morph{background-color:rgba(245,240,228,0);pointer-events:none}
 #splash.morph .sp-word,#splash.morph .sp-skip{opacity:0}
 #splash.morph .sp-fill,#splash.morph .sp-face{opacity:0;transition:opacity .5s ease .4s}
@@ -1022,9 +1031,18 @@ const splash = (() => {
       setTimeout(remove, 1300);
     }, 380);
   };
-  el.addEventListener("click", () => finish(false));   // a tap wakes the dinosaur right away
-  setTimeout(() => finish(false), 4000);   // on a slow phone or network, wake up anyway
-  return {ready(){ setTimeout(() => finish(false), Math.max(0, minShow - (Date.now() - t0))); }};
+  /* you wake the dinosaur yourself. While the map is still loading it only stirs and goes back to sleep */
+  let ready = false;
+  const hint = el.querySelector(".sp-skip");
+  const setReady = () => { if (ready) return; ready = true; el.classList.add("ready"); if (hint) hint.textContent = "Tap to wake me up"; };
+  if (hint) hint.textContent = "Loading the map…";
+  el.addEventListener("click", () => {
+    if (ready) return finish(false);
+    el.classList.remove("nudge"); void el.offsetWidth; el.classList.add("nudge");
+    if (hint) hint.textContent = "Zzz… not yet, still loading";
+  });
+  setTimeout(setReady, 8000);   // never keep anyone out if the map is slow: after 8 s a tap always works
+  return {ready(){ setTimeout(setReady, Math.max(0, minShow - (Date.now() - t0))); }};
 })();
 
 /* ---------- state ---------- */
