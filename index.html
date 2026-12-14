@@ -2060,6 +2060,8 @@ const VIEWS = {
         $("#lvlang").onclick = () => { live.lang = live.lang === "en" ? "th" : "en"; try { speechSynthesis.cancel(); } catch (e) {} live.speaking = false; $("#lvlang").textContent = live.lang === "th" ? "EN" : "ไทย"; setNote(); liveTick(true); };
         $("#lvreset").onclick = () => { stopLive(); live.real = false; live.t = LSTEPS[0].a - 10; setNote(); liveTick(true); };
         liveTick(true);
+        /* first time in the guide: a short walk-through, whether it's the demo or your own trip */
+        if (!helpSeen("live")) setTimeout(() => { if ($("#lv") && tourAt < 0 && !helpSeen("live")) tourStart("live"); }, 900);
       }};
   },
   station(t){
@@ -2616,6 +2618,13 @@ const TOURS = {
     {t: "Read before you go", p: "Short columns. Each one ends with a ready-made trip you can use.", el: () => $("#sheet .ccard"), pad: 4},
     {t: "The official site", p: "Photos and details on DISCOVER FUKUI, the prefecture's tourism site.", el: () => $("#sheet .wcard"), pad: 4, last: true}
   ],
+  live: [
+    {t: "Now", p: "What to do right now, and how much time is left here.", el: () => $("#lvcard > .lvcard") || $("#lvcard"), pad: 4},
+    {t: "Next", p: "Where you go next and when to leave. Tap it to see the details.", el: () => $("#lvcard .lvnext"), pad: 4},
+    {t: "Late or early?", p: "Running late? Tap +15 min and the rest of the day moves with you. Done early? Tap Done.", el: () => $("#lvcard .lvadj"), pad: 4},
+    {t: "Listen or go", p: "Hear the place's story in 30 seconds, or open the way there in Google Maps.", el: () => $("#lvcard .lvacts"), pad: 4},
+    {t: "Play the day", p: "Press ▶ to watch the whole day go by fast. Close this screen any time: the bar at the bottom brings you back.", el: () => $("#lvplay"), pad: 4, last: true}
+  ],
   place: [
     {t: "Add it to a day", p: "Put this place into My trip. You can move it to another day later.", el: () => $("#add"), pad: 4},
     {t: "How to get there", p: "Trains and buses from where you are, with the times.", el: () => byText("#sheet button", "Directions"), pad: 4, last: true}
@@ -2625,6 +2634,7 @@ const $$ = typeof window.$$ === "function" ? window.$$ : sel => [...document.que
 function helpKey(){
   const v = topView && topView(); const n = v && v.v;
   if (n === "place") return "place";
+  if (n === "live") return "live";
   if (tab === "trips" && (!n || n === "trips")) return "trips";
   if (tab === "trips" && n === "mytrip" && $("#startlive")) return "mytrip";
   if (tab === "now" && n === "discover") return "now";
@@ -2643,7 +2653,7 @@ function tourShow(i){
   tourAt = i; const st = TOUR[i], box = $("#tour"), el = st.el();
   if (!el){ return i < TOUR.length - 1 ? tourShow(i + 1) : tourEnd(); }
   const rr = el.getBoundingClientRect();
-  if (rr.bottom > innerHeight - 90 || rr.top < 60){ el.scrollIntoView({block: "center", behavior: "smooth"}); return setTimeout(() => tourPlace(i, el), 380); }
+  if (rr.bottom > innerHeight - 90 || rr.top < 60){ const fast = tourKey === "live"; el.scrollIntoView({block: "center", behavior: fast ? "auto" : "smooth"}); return setTimeout(() => tourPlace(i, el), fast ? 120 : 380); }
   tourPlace(i, el);
 }
 function tourPlace(i, el){
@@ -2664,9 +2674,22 @@ function tourStart(k){
   if (!$("#keycard").hidden) showKey(false);
   tourKey = k || helpKey() || "explore"; TOUR = TOURS[tourKey] || TOURS.explore;
   if (tourKey === "explore" && typeof setSnap === "function" && !wide()) try { setSnap("closed"); } catch (e) {}
-  const box = $("#tour"); box.hidden = false; box.classList.add("go"); tourShow(0);
+  const box = $("#tour"); box.hidden = false; box.classList.add("go");
+  if (tourKey === "live" && livePrep()) return setTimeout(() => tourShow(0), 250);
+  tourShow(0);
 }
-function tourEnd(key){ const box = $("#tour"); box.hidden = true; box.classList.remove("go"); tourAt = -1; try { localStorage.setItem("lf-help-" + tourKey, "1"); if (tourKey === "explore"){ localStorage.setItem("lf-tour", "1"); localStorage.setItem("vf-keyseen", "1"); } } catch (e) {} updateHint(); if (key) showKey(true); }
+/* the live-guide tour needs a moment where every part is on screen: jump to the first stop, then come back after */
+function livePrep(){
+  const cur = lnow(); if (cur && cur.k === "stop" && $("#lvcard .lvnext")) return false;
+  const st = LSTEPS.find(x => x.k === "stop" && x.story) || LSTEPS.find(x => x.k === "stop"); if (!st) return false;
+  live.tourBack = {real: live.real, t: live.t};
+  stopLive(); live.real = false; live.t = st.a + 5; lvMode(); liveTick(true); return true;
+}
+function liveUnprep(){
+  const b = live.tourBack; live.tourBack = null; if (!b || !$("#lv")) return;
+  if (b.real && $("#lvreal")) $("#lvreal").click(); else { live.t = b.t; lvMode(); liveTick(true); }
+}
+function tourEnd(key){ const box = $("#tour"); box.hidden = true; box.classList.remove("go"); tourAt = -1; if (tourKey === "live") liveUnprep(); try { localStorage.setItem("lf-help-" + tourKey, "1"); if (tourKey === "explore"){ localStorage.setItem("lf-tour", "1"); localStorage.setItem("vf-keyseen", "1"); } } catch (e) {} updateHint(); if (key) showKey(true); }
 $("#trNext").onclick = e => { e.stopPropagation(); tourAt < TOUR.length - 1 ? tourShow(tourAt + 1) : tourEnd(); };
 $("#trSkip").onclick = e => { e.stopPropagation(); tourEnd(TOUR[tourAt] && TOUR[tourAt].last && tourKey === "explore"); };
 $("#tour").onclick = e => { if (!e.target.closest(".tr-card")) $("#trNext").click(); };
