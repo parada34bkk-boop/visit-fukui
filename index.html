@@ -1022,8 +1022,8 @@ const splash = (() => {
       setTimeout(remove, 1300);
     }, 380);
   };
-  el.addEventListener("click", () => finish(true));
-  setTimeout(() => finish(false), 9000);   // never block the app if the map can't load
+  el.addEventListener("click", () => finish(false));   // a tap wakes the dinosaur right away
+  setTimeout(() => finish(false), 4000);   // on a slow phone or network, wake up anyway
   return {ready(){ setTimeout(() => finish(false), Math.max(0, minShow - (Date.now() - t0))); }};
 })();
 
@@ -1146,6 +1146,7 @@ function initMap(){
   if (!window.maplibregl){ $("#map").innerHTML = '<div class="nomap">The map could not load. Check your connection and try again.</div>'; return; }
   map = new maplibregl.Map({container: "map", style: "https://tiles.openfreemap.org/styles/positron", center: [136.25, 35.95], zoom: 8.5, minZoom: 7, maxZoom: 18, attributionControl: {compact: true}, maxBounds: [[134.2, 34.3], [138.1, 37.4]]});
   map.on("style.load", theme);
+  map.once("style.load", () => { try { fitAll(0); } catch (e) {} splash.ready(); });   // wake as soon as the map can be drawn, not after every tile
   map.on("load", () => { mapReady = true; addFukuiShape(); fitAll(0); splash.ready(); drawRoute(); if (routeDay && routeDay.ids.length > 1) showRoute(routeDay.ids, routeDay.label, true); });
   map.on("zoom", zoomClass);
   map.on("move", declutterSoon);
