@@ -666,6 +666,7 @@ body.burst .pin{display:flex!important}
 body.burst .pin .c{width:30px!important;height:30px!important;border-width:2px}
 body.burst .pin.must .c{width:44px!important;height:44px!important}
 body.burst .pin .c > svg{display:block!important;width:15px;height:15px}
+body.burst .pin.must .c .phimg{z-index:1}
 body.burst .pin.must .c > svg{width:20px;height:20px}
 body.burst .pin .l{display:none!important}
 body.settle .pin .c{transition:width .6s cubic-bezier(.5,0,.3,1),height .6s cubic-bezier(.5,0,.3,1)}
@@ -976,10 +977,13 @@ const origin = () => inFukui() ? me : FUKUI_STN;
 const PHOTO_CREDIT = "Photo: DISCOVER FUKUI";
 const photoSrcs = p => p && p.img ? [p.img] : p && p.dfimg ? [1, 2, 3, 4, 5, 6].map(n => `${p.dfimg}${n}_l.jpg`) : [];
 const thumb = p => `<span class="mth ${tierKey(p.tier)}">${ic(p.type)}${photoHtml(p)}</span>`;
-function photoHtml(p){
-  const s = photoSrcs(p);
-  return s.length ? `<img class="phimg" src="${s[0]}" data-srcs="${s.join("|")}" data-i="0" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="nextSrc(this)">` : "";
+function photoHtml(p, small){
+  let s = photoSrcs(p);
+  if (small && p && !p.img && p.dfimg) s = [1, 2, 3].map(n => `${p.dfimg}${n}_m.jpg`).concat(s);
+  return s.length ? `<img class="phimg" src="${s[0]}" data-srcs="${s.join("|")}" data-i="0" alt="" loading="${small ? "eager" : "lazy"}" referrerpolicy="no-referrer" onerror="nextSrc(this)">` : "";
 }
+/* fetch the must-see pin photos while the dinosaur is still asleep, so the pins show photos from the first frame */
+const MUST_PRELOAD = (typeof PLACES !== "undefined" ? PLACES : []).filter(p => p.tier === "Must" && !p.img && p.dfimg).map(p => { const im = new Image(); im.referrerPolicy = "no-referrer"; im.src = `${p.dfimg}1_m.jpg`; return im; });
 const evPhoto = (e, small) => e && e.img ? `<img class="phimg" src="${small ? e.thumb : e.img}" alt="" loading="lazy">` : photoHtml(e && e.place ? P(e.place) : null);
 function nextSrc(img){
   const s = img.dataset.srcs.split("|"), i = +img.dataset.i + 1;
@@ -1177,7 +1181,7 @@ function initMap(){
     /* pop-in order after the opening: must-sees first, the rest bubble up after them */
     el.style.setProperty("--pd", (p.tier === "Must" ? 0 : 260) + Math.round((Math.abs(p.lon * 997 + p.lat * 991) % 1) * 420) + "ms");
     el.setAttribute("aria-label", `${p.name}, ${p.tier}`);
-    el.innerHTML = `<span class="c">${ic(p.type)}${p.tier === "Must" ? photoHtml(p) : ""}<span class="n"></span>${carOnly(p) ? `<span class="carb" title="Needs a car">${ic("Car")}</span>` : ""}</span><span class="l">${esc(shortName(p))}</span>`;
+    el.innerHTML = `<span class="c">${ic(p.type)}${p.tier === "Must" ? photoHtml(p, true) : ""}<span class="n"></span>${carOnly(p) ? `<span class="carb" title="Needs a car">${ic("Car")}</span>` : ""}</span><span class="l">${esc(shortName(p))}</span>`;
     el.addEventListener("click", ev => { ev.stopPropagation(); openPlace(p.id); });
     pins[p.id] = {el, m: new maplibregl.Marker({element: el, anchor: "center"}).setLngLat([p.lon, p.lat]).addTo(map)};
     el.setAttribute("aria-label", `${p.name}, ${p.tier}`); el.dataset.id = p.id;
@@ -1244,12 +1248,12 @@ function declutter(){
     el.style.zIndex = p.id === selected ? 30 : dayIds.includes(p.id) ? 20 : 10 - TIER_ORDER[p.tier] * 3;
     if (pt.x < -80 || pt.y < -80 || pt.x > W + 80 || pt.y > H + 80 || !s){ el.classList.remove("dot", "nolabel"); return; }
     const r = {x: pt.x - s / 2, y: pt.y - s / 2, w: s, h: s};
-    const must = rank(p) < 0;
+    const keep = rank(p) < 0, must = keep || p.tier === "Must";   // must-sees always keep their photo, never shrink to a dot
     if (!must && hit(r)){ el.classList.add("dot"); el.classList.remove("nolabel"); el.style.zIndex = 1; return; }
     el.classList.remove("dot"); boxes.push(r);
     if (!hasLabel(p)){ el.classList.remove("nolabel"); return; }
     const lw = shortName(p).length * 6.6 + 18, lr = {x: pt.x - lw / 2, y: pt.y + s / 2 + 2, w: lw, h: 20};
-    if (!must && hit(lr)) el.classList.add("nolabel");
+    if (!keep && hit(lr)) el.classList.add("nolabel");
     else { el.classList.remove("nolabel"); boxes.push(lr); }
   });
   if (!stnDone) placeMajorStations();
