@@ -207,6 +207,20 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .dfmore{display:inline-block;margin:-2px 0 10px;font-size:13px;font-weight:900;color:var(--action);text-decoration:none}
 .tcard .cover{display:block;height:130px;border-radius:14px;margin:0 0 8px;padding:0;align-items:center;justify-content:center}
 .tcard .cover > svg{position:absolute;left:12px;bottom:10px}
+
+/* trip card: 1 big + 2 small photos, all in the normal flow */
+.tcard .cover3{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:3px;height:136px;border-radius:14px;overflow:hidden;margin:0 0 8px}
+.tcard .cover3.n1{grid-template-columns:1fr;grid-template-rows:1fr}
+.tcard .cover3.n2{grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+.tcard .cover3 .c3{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;overflow:hidden;color:#fff;font-size:0}
+.tcard .cover3.n3 .c3:first-child{grid-row:1 / span 2}
+.tcard .c3.must{background:#E9B4A6}.tcard .c3.worth{background:#A9D3CC}.tcard .c3.deep{background:#C7B8E0}
+.tcard .c3 > svg{display:none;width:26px;height:26px}
+.tcard .c3.noimg > svg{display:block}
+.tcard .c3 .phimg{position:static;inset:auto;width:100%;height:100%;display:block;object-fit:cover}
+.tcard .stops{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.35}
+.tcard .stops i{font-style:normal;color:var(--muted)}
+.tcard .stops em{font-style:normal;color:var(--muted);font-weight:700}
 /* the cover photo sits in the normal flow (iPhone Safari left absolutely placed photos blank inside these cards) */
 .tcard{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .tcard .cover .phimg{position:relative;z-index:1;inset:auto;width:100%;height:100%;display:block;object-fit:cover}
@@ -1102,7 +1116,7 @@ const splash = (() => {
   try {
     const firstSrc = p => p.img ? p.img : p.dfimg ? `${p.dfimg}1_m.jpg` : null;
     const want = new Set(PLACES.filter(p => p.tier === "Must").map(firstSrc));
-    TRIPS.forEach(t => { const c = [...new Set(t.stops.map(x => x.place).filter(Boolean))].map(id => PLACES.find(x => x.id === id)).filter(Boolean).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]).find(p => photoSrcs(p).length); if (c) want.add(firstSrc(c)); });
+    TRIPS.forEach(t => { [...new Set(t.stops.map(x => x.place).filter(Boolean))].map(id => PLACES.find(x => x.id === id)).filter(Boolean).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]).filter(p => photoSrcs(p).length).slice(0, 3).forEach(p => want.add(firstSrc(p))); });
     const list = [...want].filter(Boolean);
     let left = list.length;
     const one = () => { if (--left <= 0 && !photosOK){ photosOK = true; check(); } };
@@ -1582,15 +1596,20 @@ function tripNotes(t){
   return {now: [...new Set(now)].slice(0, 2), warn};
 }
 function tripCard({t, i}){
-  const hi = tripPlaces(t).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]).slice(0, 4);
-  const n = tripNotes(t);
-  const cover = hi.find(p => photoSrcs(p).length);
+  const all0 = tripPlaces(t), n = tripNotes(t);
+  const all = all0.length > 2 ? all0.filter(p => p.id !== "city") : all0;   // the city centre is where most trips start and end, not the point of them
+  /* up to 3 photos: the best-known places first, so the card shows what the trip is about */
+  const pics = [...all].filter(p => photoSrcs(p).length).sort((a, b) => TIER_ORDER[a.tier] - TIER_ORDER[b.tier]).slice(0, 3);
+  /* the names, in the order you visit them */
+  const names = all.map(p => mapName(p));
+  const shown = names.slice(0, 3), more = names.length - shown.length;
   return `<div class="tcard" role="button" tabindex="0" data-trip="${i}">
-    ${cover ? `<span class="cover photo ${tierKey(cover.tier)}">${ic(cover.type)}${photoHtml(cover, true)}</span>` : ""}
-    <span class="hl">${hi.map(p => `<span class="${tierKey(p.tier)}" title="${esc(shortName(p))}">${ic(p.type)}</span>`).join("")}</span>
-    <b>${esc(t.name)}</b><span>${esc(t.blurb)}</span>
+    ${pics.length ? `<span class="cover3 n${pics.length}">${pics.map(p => `<span class="c3 ${tierKey(p.tier)}">${ic(p.type)}${photoHtml(p, true)}</span>`).join("")}</span>` : ""}
+    <b>${esc(t.name)}</b>
+    <span class="stops">${shown.map(esc).join('<i aria-hidden="true">·</i>')}${more > 0 ? `<i aria-hidden="true">·</i><em>+${more} more</em>` : ""}</span>
+    <span>${esc(t.blurb)}</span>
     <span class="route">${ic(isCar(t) ? "Car" : "Train")}${esc(t.start)} → ${esc(t.end)}</span>
-    ${(() => { const b = tripPlaces(t).filter(p => isBeen(p.id)); return b.length ? `<span class="beenhint">✓ You've been to ${b.length} of these: ${b.map(p => esc(shortName(p))).join(", ")}</span>` : ""; })()}
+    ${(() => { const b = all0.filter(p => isBeen(p.id)); return b.length ? `<span class="beenhint">✓ You've been to ${b.length} of these: ${b.map(p => esc(shortName(p))).join(", ")}</span>` : ""; })()}
     ${n.now.length || n.warn.length ? `<span class="pills">${n.now.map(x => `<span class="pill now">${MONTHS[thisMonth - 1]}: ${esc(x)}</span>`).join("")}${n.warn.map(x => `<span class="pill warn">${esc(x)}</span>`).join("")}</span>` : ""}
   </div>`;
 }
