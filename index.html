@@ -558,6 +558,14 @@ nav.tabs svg{width:24px;height:24px}
 .nextday{display:block;width:100%;text-align:center;margin:8px 0 4px;padding:11px;border-radius:14px;background:var(--soft);font-weight:900;font-size:14px;color:var(--action)}
 
 /* opening: the Fukui dinosaur naps while the map loads, wakes up, then becomes the outline on the map */
+
+/* after the opening, the place pins pop up one by one */
+body.pins-wait .pin,body.pins-wait .stn{visibility:hidden}
+body.pins-in .pin .c{animation:pinPop .5s cubic-bezier(.3,1.55,.5,1) var(--pd,0ms) both}
+body.pins-in .pin .l,body.pins-in .stn{animation:pinFade .35s ease calc(var(--pd,0ms) + 200ms) both}
+@keyframes pinPop{0%{scale:0;translate:0 12px}100%{scale:1;translate:0 0}}
+@keyframes pinFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){body.pins-in .pin .c,body.pins-in .pin .l,body.pins-in .stn{animation:none}}
 #splash{position:fixed;inset:0;z-index:9999;background:#F5F0E4;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:background-color .7s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #splash .sp-in{position:relative;width:min(84vw,430px);margin-top:-6vh}
 #splash svg{display:block;width:100%;height:auto;overflow:visible;transform-origin:0 0;transition:transform .85s cubic-bezier(.45,0,.2,1)}
@@ -710,6 +718,8 @@ const isSoon = e => e.months && nextMonths.some(m => e.months.includes(m)) && !i
 /* ---------- opening ---------- */
 const splash = (() => {
   const el = document.getElementById("splash"); if (!el) return {ready(){}};
+  document.body.classList.add("pins-wait");
+  addEventListener("splashdone", () => { document.body.classList.remove("pins-wait"); document.body.classList.add("pins-in"); setTimeout(() => document.body.classList.remove("pins-in"), 1600); }, {once: true});
   document.body.classList.add("sp-on");
   addEventListener("splashdone", () => { const b = document.querySelector(".brand"); document.body.classList.remove("sp-on"); if (b){ b.classList.add("hi"); setTimeout(() => b.classList.remove("hi"), 900); } }, {once: true});
   const t0 = Date.now(), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -868,6 +878,8 @@ function initMap(){
   PLACES.forEach(p => {
     const el = document.createElement("button");
     el.className = "pin " + tierKey(p.tier);
+    /* pop-in order after the opening: must-sees first, the rest bubble up after them */
+    el.style.setProperty("--pd", (p.tier === "Must" ? 0 : 260) + Math.round((Math.abs(p.lon * 997 + p.lat * 991) % 1) * 420) + "ms");
     el.setAttribute("aria-label", `${p.name}, ${p.tier}`);
     el.innerHTML = `<span class="c">${ic(p.type)}${p.tier === "Must" ? photoHtml(p) : ""}<span class="n"></span>${carOnly(p) ? `<span class="carb" title="Needs a car">${ic("Car")}</span>` : ""}</span><span class="l">${esc(shortName(p))}</span>`;
     el.addEventListener("click", ev => { ev.stopPropagation(); openPlace(p.id); });
