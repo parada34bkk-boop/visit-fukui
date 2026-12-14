@@ -265,10 +265,9 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 .mtfoot #startlive svg{width:18px;height:18px}
 .cta.go.sec{flex:none;width:auto;padding:0 18px;background:#fff;color:#3F6235;border:2px solid #4C7340;display:flex;align-items:center;gap:6px}
 /* Live guide on your own trip, in real time: no demo controls */
-#lv.realmode #lvplay,#lv.realmode #lvskip,#lv.realmode #lvreset,#lv.realmode #lvreal{display:none}
-.lvbtns .lvprev{display:none}
-#lv.realmode .lvbtns .lvprev{display:inline-flex;align-items:center;gap:6px;width:auto!important;padding:0 14px!important;border-radius:22px!important;font-weight:900;font-size:13.5px;white-space:nowrap}
-.lvprev svg{width:15px;height:15px}
+#lv.realmode #lvplay,#lv.realmode #lvskip,#lv.realmode #lvreset,#lv.realmode #lvpvx{display:none}
+.lvbtns .lvend{display:none}
+#lv.realmode .lvbtns .lvend{display:inline-flex;align-items:center;gap:6px;width:auto!important;padding:0 14px!important;border-radius:22px!important;font-weight:900;font-size:13.5px;white-space:nowrap}
 /* Live guide on your own trip, preview: same pill buttons with words, one row under the clock */
 .lvbtns .lbl{display:none}
 #lv.prevmode #lvreset{display:none}
@@ -276,7 +275,7 @@ body.zn .pin .carb,.pin.on .carb,.pin.inday .carb{display:flex}
 #lv.prevmode .lvbtns button{width:auto!important;height:40px!important;padding:0 13px!important;gap:6px;border-radius:22px!important;font-size:13.5px;font-weight:900;white-space:nowrap}
 #lv.prevmode .lvbtns button svg.i{width:16px;height:16px}
 #lv.prevmode .lvbtns .lbl{display:inline}
-#lv.prevmode #lvlang{order:0}#lv.prevmode #lvplay{order:1}#lv.prevmode #lvskip{order:2}#lv.prevmode #lvreal{order:3;margin-left:auto}
+#lv.prevmode #lvlang{order:0}#lv.prevmode #lvplay{order:1}#lv.prevmode #lvskip{order:2}#lv.prevmode #lvpvx{order:3;margin-left:auto}
 
 /* ⋯ menu */
 .hb.more{font-size:22px;font-weight:900;line-height:1;letter-spacing:1px}
@@ -897,6 +896,16 @@ body.pins-in .pin .l,body.pins-in .stn{animation:pinFade .35s ease calc(var(--pd
 .lvmini .mch{font-size:22px;font-weight:900;opacity:.7;padding:0 4px}
 .lvmini .mx{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;opacity:.7}
 .lvmini .mx svg.i{width:18px;height:18px}
+/* your own trip: same white bar as before the trip, with Go to the next place */
+.lvmini .mdir{display:none}
+.lvmini.mine{left:16px;right:16px;max-width:520px;padding:10px;gap:10px;border-radius:22px;background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.lvmini.mine .mi{width:52px;height:52px;border-radius:14px}
+.lvmini.mine small{color:var(--action);opacity:1}
+.lvmini.mine b{font-size:16px}
+.lvmini.mine .mch,.lvmini.mine .mx{display:none}
+.lvmini.mine .mdir{display:flex;flex:none;align-items:center;height:46px;padding:0 20px;border-radius:23px;background:var(--action);color:#fff;font-weight:900;font-size:15px;text-decoration:none}
+.lvmini.mine .mdir[hidden]{display:none}
+.fnote .lnk{font:inherit;font-weight:900;color:var(--action);text-decoration:underline;text-underline-offset:2px;padding:0}
 .addbar{position:absolute;z-index:8;left:12px;right:12px;top:calc(110px + var(--safe-t));display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:18px;background:#26361F;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:460px}
 .addbar[hidden]{display:none}
 .addbar .ab-i{width:34px;height:34px;border-radius:50%;background:#E4582E;display:grid;place-items:center;flex:none}
@@ -911,10 +920,11 @@ body.pins-in .pin .l,body.pins-in .stn{animation:pinFade .35s ease calc(var(--pd
 .fpill b{color:#D0482A;font-size:16px;line-height:1}
 .fclr{height:30px;padding:0 6px;color:#8A3A1E;font-weight:800;font-size:13px;text-decoration:underline}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-body.lvmini-on #sbody{padding-bottom:84px}
-body.lvmini-on .sfoot:not([hidden]){padding-bottom:74px}
+body.lvmini-on #sbody{padding-bottom:100px}
+body.lvmini-on .sfoot:not([hidden]){padding-bottom:92px}
 body.lvmini-on .teaser{visibility:hidden}
 body.lvmini-on #loc{translate:0 -62px}
+body.lvmini-on.lvmine #loc{translate:0 -84px}
 /* running late / leaving early */
 .lvadj{display:flex;gap:8px;margin-top:12px}
 .lvadj button{flex:1;height:44px;border-radius:22px;font:900 14px var(--font);display:flex;align-items:center;justify-content:center;gap:6px}
@@ -1063,7 +1073,7 @@ body.lvmini-on #loc{translate:0 -62px}
 <div class="toast" id="toast" role="status"></div>
 <div class="driver" id="driverc" hidden role="dialog" aria-label="Show this to a taxi driver"></div>
 
-<div class="lvmini" id="lvmini" hidden><button class="mgo" id="lvminigo"><span class="mi" id="lvmini-i"></span><span class="mt"><small id="lvmini-s"></small><b id="lvmini-b"></b></span><span class="mch">›</span></button><button class="mx" id="lvminix" aria-label="End the trip guide"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="lvmini" id="lvmini" hidden><button class="mgo" id="lvminigo"><span class="mi" id="lvmini-i"></span><span class="mt"><small id="lvmini-s"></small><b id="lvmini-b"></b></span><span class="mch">›</span></button><a class="mdir" id="lvminidir" target="_blank" rel="noopener">Go</a><button class="mx" id="lvminix" aria-label="End the trip guide"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <nav class="tabs" role="tablist" aria-label="Main">
   <button role="tab" data-tab="explore" aria-selected="true"><svg class="i" viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Explore</button>
   <button role="tab" data-tab="now" aria-selected="false"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>Discover</button>
@@ -1919,7 +1929,7 @@ function dayPlan(ids, o){
   if (!ps.length) return null;
   const t0 = o.start != null ? o.start : pc.start;
   let t = t0, prev = base, lunch = false, lastIn = t0;
-  const rows = [{k: "start", t, name: base.name}];
+  const rows = [{k: "start", t, name: base.name, lat: base.lat, lon: base.lon}];
   ps.forEach((p, i) => {
     const l = legOf(prev, p, o.car); rows.push({k: "leg", ...l}); t += l.h;
     const h = stayOf(p, o);
@@ -2085,7 +2095,7 @@ function mySteps(){
     let prevName = plan.rows[0].name;
     plan.rows.forEach((r, k) => {
       const day = d + 1;
-      if (r.k === "start") out.push({day, k: "stop", t: hh(r.t - .25), end: hh(r.t), title: `Start at ${r.name}`, note: "Your day starts here.", nolabel: true});
+      if (r.k === "start") out.push({day, k: "stop", t: hh(r.t - .25), end: hh(r.t), title: `Start at ${r.name}`, note: "Your day starts here.", nolabel: true, ll: r.lat != null ? {lat: r.lat, lon: r.lon} : null});
       else if (r.k === "leg"){
         const nxt = plan.rows.slice(k + 1).find(x => x.k === "stop" || x.k === "end"), to = nxt ? (nxt.k === "stop" ? shortName(nxt.p) : nxt.name) : "";
         const mode = r.mode === "walk" ? "walk" : r.mode === "drive" ? "taxi" : r.how && /bus/i.test(r.how) && !/train|railway/i.test(r.how) ? "bus" : "train";
@@ -2104,14 +2114,35 @@ function mySteps(){
   return lfin(out);
 }
 const realT = () => { const n = new Date(); return (live.day0 || 0) * 1440 + n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60; };
-function startLive(src){
+function startLive(src, pv){
+  /* a preview while your guide is running keeps the guide, and gives it back when the preview ends */
+  live.pvBack = pv && live.src === "mine" && !live.pv ? {steps: LSTEPS, day0: live.day0} : null;
   stopLive();
-  live.src = src;
+  live.src = src; live.pv = !!pv; live.autoplay = !!pv;
   LSTEPS = src === "mine" ? mySteps() : lfin(LIVE.steps);
-  live.real = src === "mine";
+  live.real = src === "mine" && !pv;
   live.day0 = src === "mine" ? myDay : 0;
-  live.t = live.real ? realT() : (LSTEPS.length ? LSTEPS[0].a - 10 : 0);
+  const d0 = LSTEPS.find(x => x.day === myDay + 1) || LSTEPS[0];
+  live.t = live.real ? realT() : src === "mine" && d0 ? d0.a - 10 : (LSTEPS.length ? LSTEPS[0].a - 10 : 0);
   push({v: "live"});
+}
+function endPreview(nav){
+  stopLive();
+  const b = live.pvBack; live.pvBack = null; live.pv = false;
+  if (b){ LSTEPS = b.steps; live.day0 = b.day0; live.real = true; live.t = realT(); }
+  else { live.src = null; live.real = false; }
+  if (nav) back();
+}
+function realLoop(){ if (live.timer) clearInterval(live.timer); live.timer = setInterval(() => { live.t = realT(); liveTick(); }, 15000); }
+function liveBackToReal(){ stopLive(); live.real = true; live.t = realT(); realLoop(); lvMode(); liveTick(true); }
+/* where Go takes you: the next place you still have to get to */
+function lgoUrl(t){
+  const cur = LSTEPS.find(st => st.a <= t && t < st.b), nx = LSTEPS.find(st => st.a > t);
+  const rest = cur ? LSTEPS.slice(cur.i + 1) : nx ? LSTEPS.slice(nx.i) : [];
+  const to = rest.find(st => (st.place && P(st.place) && !(cur && st.place === cur.place)) || st.ll);
+  if (!to) return null;
+  if (to.place && P(to.place)) return {url: gmapsUrl(P(to.place)), name: shortName(P(to.place))};
+  return {url: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(to.ll.lat + "," + to.ll.lon)}&travelmode=transit`, name: to.title.replace(/^Start at /, "")};
 }
 const lclock = t => { const m = ((t % 1440) + 1440) % 1440; return `${Math.floor(m / 60)}:${String(Math.floor(m % 60)).padStart(2, "0")}`; };
 const lmin = n => { n = Math.max(0, Math.round(n)); return n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? " " + (n % 60) + " min" : ""}`; };
@@ -2206,7 +2237,6 @@ function liveTick(full){
   const box = $("#lv"); if (!box){ stopLive(); return; }
   const cur = lnow(), nx = lnext(), key = (cur ? cur.i : "w" + (nx ? nx.i : "end")) + live.lang;
   $("#lvclk").innerHTML = `<small>Day ${lday(live.t)} · ${live.real ? (live.lang === "th" ? "เวลาจริง" : "Real time") : live.run ? (live.lang === "th" ? "กำลังจำลอง" : "Simulating") : (live.lang === "th" ? "เวลาจำลอง" : "Preview time")}</small>${lclock(live.t)}`;
-  const rb = $("#lvreal"); if (rb){ rb.classList.toggle("on", live.real); }
   $("#lvalert").innerHTML = lalert(cur, nx);
   if (full || key !== live.key){
     live.key = key;
@@ -2217,7 +2247,9 @@ function liveTick(full){
         $("#lvcard").innerHTML = h.slice(0, cut) + "</div></div>" + lthen(cur, nx) + `<div class="lvcard lvdet ${tcls}"><div class="lvin">` + h.slice(cut + 10); } }
     $("#lvtl").innerHTML = ltlHtml();
     box.querySelectorAll("[data-place]").forEach(b => b.onclick = () => { stopLive(); openPlace(b.dataset.place); });
-    box.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { if (live.real){ stopLive(); live.real = false; const n = $(".lvdemo"); if (n) n.textContent = live.lang === "th" ? "โหมดดูตัวอย่าง · กด Back to now เพื่อกลับมาใช้เวลาจริง" : "Preview · tap Back to now for real time"; lvMode(); } live.t = LSTEPS[+b.dataset.jump].a; liveTick(true); });
+    box.querySelectorAll("[data-jump]").forEach(b => b.onclick = () => { const st = LSTEPS[+b.dataset.jump];
+      if (live.src === "mine" && !live.pv){ if (st.place && P(st.place)){ stopLive(); openPlace(st.place); } return; }
+      live.t = st.a; liveTick(true); });
     const dn = $("#lvdone"); if (dn) dn.onclick = () => lmove("done");
     const mo = $("#lvmore"); if (mo) mo.onclick = () => lmove("more");
     const say = $("#lvsay");
@@ -2269,7 +2301,7 @@ function lskip(){
 function lvMode(){
   const th = live.lang === "th";
   const m = live.src === "demo" ? ["demo", th ? "เดโม · ทริปตัวอย่าง ไม่ใช่ทริปของคุณ · เวลาจำลอง" : "DEMO · Sample trip, not yours · simulated time"]
-    : live.real ? ["real", th ? "สด · ทริปของคุณ · เวลาจริงตอนนี้" : "LIVE · Your trip · real time now"]
+    : !live.pv ? ["real", th ? "สด · ทริปของคุณ · เวลาจริงตอนนี้" : "LIVE · Your trip · real time now"]
     : ["prev", th ? "ดูตัวอย่าง · ทริปของคุณ · ไม่ใช่เวลาจริง" : "PREVIEW · Your trip · not real time"];
   const el = $(".lvmode"); if (el){ el.className = "lvmode " + m[0]; el.innerHTML = `<i></i>${esc(m[1])}`; }
   const lv = $("#lv"); if (lv){ lv.classList.toggle("realmode", m[0] === "real"); lv.classList.toggle("prevmode", m[0] === "prev"); }   // your trip, real time: no play / skip / reset
@@ -2279,21 +2311,21 @@ const VIEWS = {
   live(){
     if (!LSTEPS.length) return {title: "Trip guide", snap: "half", body: `<div class="empty">Add some stops to your trip first.</div>`};
     const note = () => live.src === "demo" ? (live.lang === "th" ? "เดโม · เวลาโดยประมาณ ไม่ใช่ตารางเดินรถจริง · กด ▶ เพื่อจำลองการเดินทาง" : "Demo · rough times, not a timetable · press ▶ to play the day")
-      : live.real ? (live.lang === "th" ? "ใช้เวลาจริงของมือถือ · กด ▶ เพื่อดูตัวอย่างทั้งวัน" : "Using your phone's clock · press ▶ to preview the whole day") : (live.lang === "th" ? "โหมดดูตัวอย่าง · กด Back to now เพื่อกลับมาใช้เวลาจริง" : "Preview · tap Back to now for real time");
+      : !live.pv ? (live.lang === "th" ? "ใช้เวลาจริงของมือถือ" : "Using your phone's clock") : (live.lang === "th" ? "ดูตัวอย่างทั้งวัน · ไม่ใช่เวลาจริง" : "Preview of the day · not real time");
     return {title: live.src === "mine" ? myTrip.name : "Demo: " + LIVE.name, snap: "full",
       body: `<div id="lv" class="${({real: "realmode", prev: "prevmode"})[lvMode()[0]] || ""}"><div class="lvmode ${lvMode()[0]}"><i></i>${esc(lvMode()[1])}</div><div class="lvbar"><div class="lvclock" id="lvclk"></div>
-        <div class="lvbtns">${live.src === "mine" ? `<button id="lvreal" aria-label="Back to real time">${ic("X")}<span class="lbl">Back to now</span></button>` : ""}<button id="lvplay" class="big" aria-label="Simulate the day">${ic("Play")}</button><button id="lvskip" aria-label="Jump to the next moment">${ic("Skip")}${live.src === "mine" ? `<span class="lbl">Next</span>` : ""}</button><button id="lvlang">${live.lang === "th" ? "EN" : "ไทย"}</button><button id="lvreset" aria-label="Start again">${ic("Reset")}</button>${live.src === "mine" ? `<button id="lvprev" class="lvprev">${ic("Play")} Preview the day</button>` : ""}</div>
+        <div class="lvbtns">${live.src === "mine" ? `<button id="lvpvx" aria-label="End preview">${ic("X")}<span class="lbl">End preview</span></button>` : ""}<button id="lvplay" class="big" aria-label="Simulate the day">${ic("Play")}</button><button id="lvskip" aria-label="Jump to the next moment">${ic("Skip")}${live.src === "mine" ? `<span class="lbl">Next</span>` : ""}</button><button id="lvlang">${live.lang === "th" ? "EN" : "ไทย"}</button><button id="lvreset" aria-label="Start again">${ic("Reset")}</button>${live.src === "mine" ? `<button id="lvend" class="lvend">End guide</button>` : ""}</div>
         <div class="lvdemo">${note()}</div></div>
         <div id="lvalert"></div><div id="lvcard"></div><div id="lvtl"></div></div>`,
       bind(){
         live.key = null; live.day = 0;
         const setNote = () => { const n = $(".lvdemo"); if (n) n.textContent = note(); lvMode(); };
-        const realLoop = () => { if (live.timer) clearInterval(live.timer); live.timer = setInterval(() => { live.t = realT(); liveTick(); }, 15000); };
-        const rb = $("#lvreal"); if (rb) rb.onclick = () => { stopLive(); live.real = true; live.t = realT(); realLoop(); setNote(); liveTick(true); };
+        const px = $("#lvpvx"); if (px) px.onclick = () => endPreview(true);
+        const en = $("#lvend"); if (en) en.onclick = () => askCard("End the trip guide?", "You can start it again any time from My trip.", "End guide", () => { stopLive(); live.src = null; live.real = false; back(); }, true);
         if (live.real) realLoop();
         $("#lvplay").onclick = () => {
           if (live.run){ stopLive(); liveTick(); return; }
-          if (live.real){ if (live.timer) clearInterval(live.timer); live.timer = null; live.real = false; const d = LSTEPS.filter(x => x.day === lday(live.t)); live.t = (d[0] || LSTEPS[0]).a - 10; setNote(); }
+          if (live.real) return;
           if (!lnow() && !lnext()) live.t = LSTEPS[0].a - 10;
           live.run = true;
           live.timer = setInterval(() => {
@@ -2304,11 +2336,11 @@ const VIEWS = {
           }, 200);
           liveTick();
         };
-        const pv = $("#lvprev"); if (pv) pv.onclick = () => $("#lvplay").click();
-        $("#lvskip").onclick = () => { if (live.real){ stopLive(); live.real = false; setNote(); } lskip(); };
+        $("#lvskip").onclick = () => { if (live.real) return; lskip(); };
         $("#lvlang").onclick = () => { live.lang = live.lang === "en" ? "th" : "en"; try { speechSynthesis.cancel(); } catch (e) {} live.speaking = false; $("#lvlang").textContent = live.lang === "th" ? "EN" : "ไทย"; setNote(); liveTick(true); };
         $("#lvreset").onclick = () => { stopLive(); live.real = false; live.t = LSTEPS[0].a - 10; setNote(); liveTick(true); };
         liveTick(true);
+        if (live.pv && live.autoplay){ live.autoplay = false; if (helpSeen("live")) $("#lvplay").click(); }
         /* first time in the guide: a short walk-through, whether it's the demo or your own trip */
         if (!helpSeen("live")) setTimeout(() => { if ($("#lv") && tourAt < 0 && !helpSeen("live")) tourStart("live"); }, 900);
       }};
@@ -2498,12 +2530,13 @@ const VIEWS = {
         <div class="ideas-h"><h3>Ideas${myTrip.ideas.length ? ` (${myTrip.ideas.length})` : ""}</h3><small>Saved, not in a day yet</small></div>
         ${myTrip.ideas.length ? myTrip.ideas.map(P).filter(Boolean).map(p => `<div class="idea-row">${thumb(p)}<button class="tx" data-place="${p.id}"><b>${esc(shortName(p))}</b><span>${carOnly(p) && tripNoCar() ? "Needs a car · " : ""}${esc(p.area)}</span></button><button class="put" data-put="${p.id}">+ Day ${myDay + 1}</button><button class="x" data-unidea="${p.id}" aria-label="Remove from ideas">✕</button></div>`).join("") : '<p class="hint" style="margin-top:0">Add places in any order: tap <b>Add to trip → Ideas</b> on any place. Then <b>Sort my places into days</b> puts them into days with times.</p>'}
         ${edit ? `<button class="ghost danger" id="clear">Delete this trip</button>` : `<p class="hint">Tap the number when you've been there. ${myTrip.from != null ? `<button class="linkbtn" id="orig">See the original plan with times</button>` : ""}</p>`}`,
-      foot: plan && !edit ? `<div class="mtfoot"><button class="cta" id="startlive">${ic("Play")} Start trip guide · Day ${myDay + 1}</button>${nxToday ? `<a class="cta go sec" href="${gmapsUrl(nxToday)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(shortName(nxToday))} in Google Maps">${ic(carOnly(nxToday) ? "Car" : "Train")} Go</a>` : ""}</div>${nxToday ? `<p class="fnote" style="margin:6px 0 0">Next: ${esc(shortName(nxToday))} · the guide tells you when to leave and which bus</p>` : ids.length ? `<p class="fnote" style="margin:6px 0 0">Day ${myDay + 1} done. Nice!</p>` : ""}` : nxToday ? `<a class="cta go" href="${gmapsUrl(nxToday)}" target="_blank" rel="noopener">${ic(carOnly(nxToday) ? "Car" : "Train")} Go to ${esc(shortName(nxToday))}</a>` : "",
+      foot: plan && !edit ? `<div class="mtfoot"><button class="cta" id="startlive">${ic("Play")} ${live.src === "mine" && !live.pv && live.day0 === myDay ? "Open trip guide" : "Start trip guide"} · Day ${myDay + 1}</button>${nxToday ? `<a class="cta go sec" href="${gmapsUrl(nxToday)}" target="_blank" rel="noopener" aria-label="Directions to ${esc(shortName(nxToday))} in Google Maps">${ic(carOnly(nxToday) ? "Car" : "Train")} Go</a>` : ""}</div><p class="fnote" style="margin:6px 0 0">${nxToday ? `Next: ${esc(shortName(nxToday))}.` : ids.length ? `Day ${myDay + 1} done. Nice!` : ""} Not going yet? <button class="lnk" id="pvday">Preview the day</button></p>` : nxToday ? `<a class="cta go" href="${gmapsUrl(nxToday)}" target="_blank" rel="noopener">${ic(carOnly(nxToday) ? "Car" : "Train")} Go to ${esc(shortName(nxToday))}</a>` : "",
       bind(v){
         $("#edit").onclick = () => { v.edit = !v.edit; render({keepScroll: true, keepRoute: true}); };
         sheet.querySelectorAll("[data-mday]").forEach(b => b.onclick = () => { myDay = +b.dataset.mday; render(); });
         const pl = $("#plan"); if (pl) pl.onclick = () => push({v: "plan"});
-        const sl = $("#startlive"); if (sl) sl.onclick = () => startLive("mine");
+        const sl = $("#startlive"); if (sl) sl.onclick = () => live.src === "mine" && !live.pv && live.day0 === myDay ? resumeLive() : startLive("mine");
+        const pd = $("#pvday"); if (pd) pd.onclick = () => startLive("mine", true);
         const ad = $("#addday"); if (ad) ad.onclick = () => { myTrip.days.push([]); normStays(); myDay = myTrip.days.length - 1; persist(); render(); };
         const da = $("#darr"); if (da) da.onchange = () => { myTrip.arrive = da.value; persist(); render({keepScroll: true}); };
         const ds = $("#dstart"); if (ds) ds.onchange = () => { myTrip.starts[myDay] = ds.value === "" ? null : +ds.value; persist(); render({keepScroll: true}); };
@@ -2847,21 +2880,26 @@ function colCard(col, big){
 function updateMini(){
   const bar = $("#lvmini"); if (!bar) return;
   const tv = topView(), inLive = tv && tv.v === "live";
-  const on = !!(live.src && LSTEPS.length && !inLive);
-  if (!on){ bar.hidden = true; document.body.classList.remove("lvmini-on"); return; }
+  /* a preview lives only on its own screen: once that screen is gone, so is the preview */
+  if (live.pv && !(stacks.trips || []).some(x => x.v === "live")) endPreview(false);
+  const on = !!(live.src && LSTEPS.length && !inLive && !live.pv && !(tv && tv.v === "mytrip"));   /* My trip has its own guide button */
+  if (!on){ bar.hidden = true; document.body.classList.remove("lvmini-on", "lvmine"); return; }
   const t = live.real ? realT() : live.t;
   const cur = LSTEPS.find(st => st.a <= t && t < st.b), nx = LSTEPS.find(st => st.a > t);
   const st = cur || nx;
-  if (!st){ bar.hidden = true; document.body.classList.remove("lvmini-on"); return; }
+  if (!st){ bar.hidden = true; document.body.classList.remove("lvmini-on", "lvmine"); return; }
   const th = live.lang === "th";
   const small = cur ? (cur.k === "move" ? `${th ? "กำลังเดินทาง · ถึง" : "On the way · arrive"} ${cur.end}` : `${th ? "ตอนนี้ · ออก" : "Now · leave at"} ${cur.end}`) : `${th ? "ต่อไป" : "Next"} · ${nx.t}`;
-  bar.className = "lvmini t-" + lkind(st); bar.hidden = false; document.body.classList.add("lvmini-on");
+  const mine = live.src === "mine";
+  bar.className = "lvmini t-" + lkind(st) + (mine ? " mine" : ""); bar.hidden = false; document.body.classList.add("lvmini-on"); document.body.classList.toggle("lvmine", mine);
+  const g = mine ? lgoUrl(t) : null, gd = $("#lvminidir");
+  gd.hidden = !g; if (g){ gd.href = g.url; gd.setAttribute("aria-label", `Directions to ${g.name} in Google Maps`); }
   $("#lvmini-i").innerHTML = lstepPic(st); $("#lvmini-s").textContent = (live.src === "demo" ? "Demo · " : "") + small; $("#lvmini-b").textContent = st.title;
 }
 function resumeLive(){
   if (tab !== "trips"){ tab = "trips"; document.querySelectorAll("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === "trips")); }
   const s = stacks.trips, k = s.findIndex(x => x.v === "live");
-  if (k >= 0) s.length = k + 1; else s.push({v: "live"});
+  if (k >= 0) s.length = k + 1; else { s.push({v: "live"}); history.pushState({vf: 1}, ""); }   /* so Back comes back here, not off the site */
   render();
 }
 $("#lvminigo").onclick = resumeLive;
@@ -2954,7 +2992,7 @@ const TOURS = {
   mytrip: [
     {t: "Your days", p: "Each tab is one day. The number shows how many stops it has.", el: () => $("#sheet .days"), pad: 4},
     {t: "Start, time and tonight", p: "Where the day starts, what time, and where you sleep. The next day starts from there.", el: () => $("#sheet .daybar"), pad: 4},
-    {t: "On the day", p: "Start the trip guide: what to do now, when to leave, and which bus to take.", el: () => $("#startlive"), pad: 4},
+    {t: "On the day", p: "Start the trip guide: what to do now, when to leave, and which bus to take. Not going yet? Preview the day first.", el: () => $("#startlive"), pad: 4},
     {t: "Go", p: "Opens directions to your next stop in Google Maps.", el: () => $(".cta.go"), pad: 4},
     {t: "Change your plan", p: "Edit shows each stop with its photo, so you can move or remove it without remembering names.", el: () => $("#edit"), pad: 4, last: true}
   ],
@@ -2968,7 +3006,7 @@ const TOURS = {
     {t: "Next", p: "Where you go next and when to leave. Tap it to see the details.", el: () => $("#lvcard .lvnext"), pad: 4},
     {t: "Late or early?", p: "Running late? Tap +15 min and the rest of the day moves with you. Done early? Tap Done.", el: () => $("#lvcard .lvadj"), pad: 4},
     {t: "Listen or go", p: "Hear a 30-second story about the place, or open directions in Google Maps.", el: () => $("#lvcard .lvacts"), pad: 4},
-    {t: "Play the day", p: "Press ▶ to watch the whole day go by fast. Close this screen any time: the bar at the bottom brings you back.", el: () => $("#lvplay"), pad: 4, last: true}
+    {t: "Play the day", p: "Press ▶ to watch the whole day go by fast. Close this screen any time: the bar at the bottom brings you back.", el: () => { const b = $("#lvplay"); return b && b.offsetParent ? b : null; }, pad: 4, last: true}
   ],
   place: [
     {t: "Add it to a day", p: "Put this place into a day of My trip. Not sure yet? Choose Ideas and sort it later.", el: () => $("#add"), pad: 4},
@@ -3051,7 +3089,7 @@ function livePrep(){
 }
 function liveUnprep(){
   const b = live.tourBack; live.tourBack = null; if (!b || !$("#lv")) return;
-  if (b.real && $("#lvreal")) $("#lvreal").click(); else { live.t = b.t; lvMode(); liveTick(true); }
+  if (b.real) liveBackToReal(); else { live.t = b.t; lvMode(); liveTick(true); }
 }
 function tourEnd(key){ const box = $("#tour"); box.hidden = true; box.classList.remove("go"); tourAt = -1; if (tourKey === "live") liveUnprep(); try { localStorage.setItem("lf-help-" + tourKey, "1"); if (tourKey === "explore"){ localStorage.setItem("lf-tour", "1"); localStorage.setItem("vf-keyseen", "1"); } } catch (e) {} updateHint(); if (key) showKey(true); }
 $("#trNext").onclick = e => { e.stopPropagation(); tourAt < TOUR.length - 1 ? tourShow(tourAt + 1) : tourEnd(); };
